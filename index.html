@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>NotaFlow Code · Beta 0.3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#0c0814;--card2:#150e22;--line:rgba(176,108,255,.26);--tx:#f4eefe;--mu:#a99bc4;--v:#b06cff;--v2:#6d28d9;--c:#d8b4fe;--er:#ff8fb1;--ed:#07050d;--kw:#c084fc;--bi:#67e8f9;--st:#86efac;--nu:#fde047;--cm:#6b5b86}
+body.light{color-scheme:light;--bg:#f6f3fd;--card:#fff;--card2:#f0ebfb;--line:rgba(109,40,217,.25);--tx:#1c1830;--mu:#6b6785;--c:#6d28d9;--er:#be185d;--ed:#faf8ff;--kw:#7e22ce;--bi:#0e7490;--st:#15803d;--nu:#a16207;--cm:#8b84a3}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -12%,rgba(139,60,246,.25),transparent 45%),var(--bg);color:var(--tx);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+.wrap{max-width:860px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.eyebrow{font-size:11px;letter-spacing:.14em;color:var(--c);font-weight:700}
+h1{font-size:clamp(24px,5vw,34px);letter-spacing:-.04em;margin:4px 0 0}
+h1 span{color:var(--v)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:10px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.b{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 11px;font-weight:650;font-size:13px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.b:active{transform:scale(.97)}
+.b.p{background:linear-gradient(135deg,var(--v),var(--v2));color:#fff;border-color:transparent}
+.b.on{background:var(--v);color:#fff}
+.in{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);min-width:0}
+.tab{border-radius:9px 9px 0 0;border-bottom:none;padding:7px 12px}
+.tab.on{background:var(--v);color:#fff}
+.ed{position:relative;height:340px;border-radius:12px;border:1px solid var(--line);background:var(--ed);overflow:hidden}
+.ed textarea,.ed pre,.gut{position:absolute;top:0;left:0;right:0;bottom:0;margin:0;padding:12px 10px 12px 50px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:21px;white-space:pre;tab-size:4;overflow:auto;border:0}
+.ed textarea{background:transparent;color:transparent;caret-color:var(--tx);resize:none;outline:none;z-index:2}
+.ed pre{pointer-events:none;overflow:hidden;z-index:1;color:var(--tx)}
+.gut{left:0;right:auto;width:44px;padding:12px 8px 12px 0;text-align:right;color:var(--cm);overflow:hidden;z-index:3;background:var(--card);border-right:1px solid var(--line);pointer-events:none;user-select:none}
+.k{color:var(--kw);font-weight:700}.b2{color:var(--bi)}.s{color:var(--st)}.n{color:var(--nu)}.c{color:var(--cm);font-style:italic}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:28px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:3px 10px;font-family:ui-monospace,monospace;font-size:12px;cursor:pointer;color:var(--c)}
+.hide{display:none!important}
+canvas{width:100%;max-width:460px;display:block;margin:0 auto;aspect-ratio:4/3;border-radius:12px;border:1px solid var(--line);background:#000}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:200px;margin:8px auto 0}
+.pad .b{padding:12px 0;user-select:none;-webkit-user-select:none;text-align:center}
+.pad .x{visibility:hidden}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+#out,#vars,#explain,#stepBox{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:var(--ed);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:60px;max-height:230px;overflow:auto;white-space:pre-wrap;line-height:1.5}
+#out div{border-bottom:1px dashed rgba(176,108,255,.14);padding:2px 0}
+#out .er{color:var(--er)}
+h2{margin:0 0 6px;font-size:14px;color:var(--c);letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mu{color:var(--mu);font-size:12px}
+.warn{color:#fb923c}
+.bar{height:6px;border-radius:4px;background:var(--card2);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--v),var(--v2));width:0%}
+#stage.full{position:fixed;inset:0;z-index:999;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px;margin:0}
+#stage.full canvas{width:auto;max-width:100%;height:calc(100vh - 150px);max-height:100vh;aspect-ratio:4/3;border-radius:10px}
+#stage.full .pad{max-width:260px}
+.studio-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--mu);margin-top:7px}
+.studio-status .dot{width:7px;height:7px;border-radius:50%;background:#34d399;display:inline-block}
+.studio-item small{color:var(--mu)}
+.studio-empty{padding:14px;text-align:center;color:var(--mu);font-size:12px;border:1px dashed var(--line);border-radius:10px}
+.studio-preview{max-width:100%;max-height:180px;object-fit:contain;border-radius:8px;background:#080611;margin-top:8px}
+.studio-inspector-title{font-size:11px;color:var(--mu);margin:10px 0 5px}
+.studio-toolbar .in{max-width:150px}
+.b:focus-visible,.in:focus-visible,.chip:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+footer{text-align:center;margin:12px 0 4px;font-size:11px;color:var(--mu)}
+
+/* NotaFlow Studio expansion */
+.studio-nav{display:flex;gap:6px;overflow:auto;padding:8px 0;position:sticky;top:0;z-index:20;background:var(--bg)}
+.studio-nav button{flex:0 0 auto}.studio-panel{display:none}.studio-panel.active{display:block}
+.studio-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(210px,.8fr);gap:10px}
+.studio-canvas-wrap{background:#080611;border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0}
+#sceneCanvas,#uiCanvas{width:100%;max-width:none;aspect-ratio:4/3;display:block;touch-action:none;cursor:crosshair}
+.studio-list{display:flex;flex-direction:column;gap:5px;max-height:250px;overflow:auto}
+.studio-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-size:12px;cursor:pointer}
+.studio-item.selected{outline:2px solid var(--v)}
+.studio-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}.studio-fields label{font-size:11px;color:var(--mu);display:flex;flex-direction:column;gap:4px}.studio-fields input,.studio-fields select{width:100%;min-width:0}
+.studio-small{font-size:11px;color:var(--mu)}.studio-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.studio-table{width:100%;border-collapse:collapse;font-size:12px}.studio-table td,.studio-table th{padding:7px;border-bottom:1px solid var(--line);text-align:left}
+.studio-drop{border:1px dashed var(--v);padding:16px;border-radius:12px;text-align:center;color:var(--mu)}
+.studio-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.studio-kpi{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}.studio-kpi b{display:block;font-size:19px;color:var(--c)}
+@media(max-width:650px){.studio-layout{grid-template-columns:1fr}.studio-nav{margin:0 -4px}.studio-kpis{grid-template-columns:1fr 1fr}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<div><div class="eyebrow">NOTAFLOW · CODE STUDIO · BETA 0.3 · 2D ENGINE</div><h1>NotaFlow <span>Code</span></h1></div>
+<div class="row">
+<button class="b" id="theme">☀ Tema</button>
+
+<button class="b" id="explainBtn">💬 Explicar</button>
+</div>
+</div>
+
+<div class="card studio-panel active" id="codePanel">
+<div class="row" id="tabs"></div>
+<div class="row" style="margin-top:8px">
+<button class="b" id="step">⏯ Paso a paso</button>
+<button class="b" id="undo">↶</button>
+<button class="b" id="redo">↷</button>
+<button class="b" id="findBtn">🔍 Buscar</button>
+<span class="mono mu" id="st"></span>
+</div>
+<div class="row hide" id="findBar" style="margin-top:8px">
+<input class="in" id="fq" placeholder="Buscar…" style="flex:1;min-width:120px">
+<input class="in" id="fr" placeholder="Reemplazar por…" style="flex:1;min-width:120px">
+<button class="b" id="fnext">Siguiente</button>
+<button class="b" id="frall">Reemplazar todo</button>
+</div>
+<div class="ed" id="ed" style="margin-top:8px">
+<div class="gut" id="gut"></div>
+<pre id="hl"></pre>
+<textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+</div>
+<div class="chips" id="chips"></div>
+<div class="row" style="margin-top:6px">
+<input class="in" id="tn" placeholder="Nombre de pestaña" style="width:150px">
+<button class="b" id="tadd">+ Pestaña</button>
+<button class="b" id="tren">Renombrar</button>
+<button class="b" id="tdel">Borrar pestaña</button>
+</div>
+<div class="row" style="margin-top:6px">
+<input class="in" id="pn" placeholder="Nombre del proyecto" style="width:170px">
+<button class="b" id="psave">💾 Guardar proyecto</button>
+<select class="in" id="plist"></select>
+<button class="b" id="pload">Cargar</button>
+<button class="b" id="pdel">Borrar</button>
+</div>
+<div class="row" style="margin-top:6px">
+<button class="b" id="copy">📋 Copiar código</button>
+<button class="b" id="exp">📤 Exportar .nfc</button>
+<button class="b" id="imp">📂 Importar .nfc</button>
+<input type="file" id="file" accept=".nfc,.txt" class="hide">
+<select class="in" id="ex"></select>
+</div>
+</div>
+
+
+<div class="studio-nav" aria-label="Herramientas de desarrollo">
+<button class="b on" data-panel="codePanel">⌨ Code</button><button class="b" data-panel="scenePanel">▦ Scene</button><button class="b" data-panel="assetsPanel">▧ Assets</button><button class="b" data-panel="animationPanel">◷ Animation</button><button class="b" data-panel="physicsPanel">⚙ Physics</button><button class="b" data-panel="uiPanel">▣ UI Editor</button><button class="b" data-panel="projectPanel">▤ Project</button>
+</div>
+<div class="card studio-panel active" id="scenePanel">
+<h2>Scene Editor <span class="mu">Lienzo 320 × 240</span></h2>
+<div class="studio-toolbar"><button class="b p" id="objAdd">＋ Objeto</button><button class="b" id="objRect">▰ Rectángulo</button><button class="b" id="objCircle">● Círculo</button><button class="b" id="objSprite">▧ Sprite</button><button class="b" id="objText">T Texto</button><button class="b" id="objDelete">Eliminar</button><button class="b" id="objDuplicate">⧉ Duplicar</button><button class="b" id="sceneExport">⇩ Exportar escena</button><button class="b" id="sceneImport">⇧ Importar escena</button><input id="sceneFile" type="file" accept=".json,application/json" hidden><label class="b"><input type="checkbox" id="sceneGrid" checked> Cuadrícula</label><label class="b"><input type="checkbox" id="sceneSnap" checked> Ajustar</label><select class="in" id="sceneSnapSize"><option value="8">8 px</option><option value="16" selected>16 px</option><option value="32">32 px</option></select><label class="b">Fondo <input type="color" id="sceneBackground" value="#100b1b" style="width:28px;height:20px;vertical-align:middle;padding:0;border:0;background:transparent"></label></div>
+<div class="studio-layout"><div class="studio-canvas-wrap"><canvas id="sceneCanvas" width="640" height="480"></canvas><div class="studio-small">Arrastra objetos, edita componentes y prueba la escena con física básica en Game View.</div></div><div class="card" style="margin:0"><h2>Hierarchy</h2><div class="studio-list" id="hierarchy"></div><h2 style="margin-top:12px">Inspector</h2><div id="inspector" class="studio-fields"></div></div></div>
+</div>
+<div class="card studio-panel" id="assetsPanel"><h2>Asset Manager</h2><div class="studio-toolbar"><label class="b p">＋ Importar recursos<input id="assetFiles" type="file" multiple accept="image/*,audio/*,.json,.txt,.nfc" hidden></label><button class="b" id="assetClear">Limpiar lista</button></div><div class="studio-drop" id="assetDrop">Arrastra aquí imágenes, audio o archivos del proyecto, o pulsa Importar recursos.</div><div class="studio-list" id="assetList" style="margin-top:10px"></div><div id="assetPreview" class="studio-small" style="margin-top:10px">Selecciona un recurso para ver sus detalles.</div><p class="studio-small">Los archivos importados se gestionan como recursos del proyecto durante esta sesión. Los archivos de imagen y audio se incrustan en el paquete del proyecto.</p></div>
+<div class="card studio-panel" id="animationPanel"><h2>Animation Timeline</h2><div class="studio-toolbar"><input class="in" id="animName" placeholder="Nombre de animación" value="Nueva animación"><button class="b p" id="keyAdd">＋ Añadir keyframe</button><button class="b" id="animPlay">▶ Vista previa</button><button class="b" id="animClear">Limpiar</button></div><div class="studio-kpis"><div class="studio-kpi"><b id="keyCount">0</b><span class="studio-small">Keyframes</span></div><div class="studio-kpi"><b id="animDuration">2.0s</b><span class="studio-small">Duración</span></div><div class="studio-kpi"><b id="animFPS">30</b><span class="studio-small">FPS</span></div></div><div id="timeline" class="studio-list" style="margin-top:10px"></div><p class="studio-small">Los keyframes guardan posición y tamaño del objeto seleccionado. La previsualización mueve el objeto en la escena.</p></div>
+<div class="card studio-panel" id="physicsPanel"><h2>Physics Settings</h2><div class="studio-fields"><label>Gravedad X<input class="in" type="number" id="gravX" value="0" step="0.1"></label><label>Gravedad Y<input class="in" type="number" id="gravY" value="9.8" step="0.1"></label><label>Escala de tiempo<input class="in" type="number" id="timeScale" value="1" min="0" max="5" step="0.1"></label><label>Modo de colisión<select class="in" id="collisionMode"><option value="discrete">Discrete</option><option value="continuous">Continuous</option></select></label><label>Fricción<input class="in" type="number" id="friction" value="0.4" min="0" max="1" step="0.05"></label><label>Rebote<input class="in" type="number" id="bounce" value="0" min="0" max="1" step="0.05"></label></div><p class="studio-small">Configuración de proyecto guardable. La física básica se aplica al probar escenas: gravedad, velocidad, colisiones AABB, fricción y rebote.</p></div>
+<div class="card studio-panel" id="uiPanel"><h2>UI Editor</h2><div class="studio-toolbar"><button class="b p" id="uiAdd">＋ Añadir elemento</button><button class="b" id="uiText">＋ Texto</button><button class="b" id="uiPanelAdd">▤ Panel</button><button class="b" id="uiImageAdd">▧ Imagen</button><button class="b" id="uiRemove">Eliminar</button><button class="b" id="uiDuplicate">⧉ Duplicar</button><button class="b" id="uiExport">⇩ Exportar UI</button></div><div class="studio-layout"><div class="studio-canvas-wrap"><canvas id="uiCanvas" width="640" height="480"></canvas></div><div class="card" style="margin:0"><h2>UI Hierarchy</h2><div id="uiHierarchy" class="studio-list"></div><h2 style="margin-top:12px">Propiedades</h2><div id="uiInspector" class="studio-fields"></div></div></div><p class="studio-small">Crea botones, textos, paneles e imágenes. La UI se dibuja encima del juego y sus botones responden a clics.</p></div>
+<div class="card studio-panel" id="projectPanel"><h2>Project Manager & Build</h2><div class="studio-kpis"><div class="studio-kpi"><b id="projectFiles">1</b><span class="studio-small">Archivos NFC</span></div><div class="studio-kpi"><b id="projectAssets">0</b><span class="studio-small">Recursos</span></div><div class="studio-kpi"><b id="projectObjects">0</b><span class="studio-small">Objetos escena</span></div></div><div class="studio-toolbar"><input class="in" id="buildName" placeholder="Nombre del proyecto" value="Mi proyecto NotaFlow"><button class="b p" id="buildExport">⬇ Exportar paquete</button><button class="b" id="projectImport">⬆ Importar paquete</button><input id="packageFile" type="file" accept=".nfpkg,.json" hidden></div><div class="studio-small" id="buildStatus">El paquete guarda código NFC, escena, ajustes, animaciones, UI y recursos incrustados en un archivo .nfpkg.</div><div class="studio-status"><span class="dot"></span><span id="autosaveStatus">Autoguardado local activo</span><span>·</span><span id="projectModified">Sin cambios pendientes</span></div></div>
+
+<div class="card">
+<h2>Escena / Game View</h2>
+<div class="row" style="margin-bottom:8px">
+<button class="b p" id="run">▶ Ejecutar NFC</button><button class="b" id="scenePlay">▶ Probar escena</button>
+<button class="b" id="stopBtn">■ Parar</button>
+<button class="b" id="fs">⛶ Pantalla completa</button>
+</div>
+<div id="stage">
+<canvas id="cv" width="320" height="240"></canvas>
+<div class="pad">
+<span class="x"></span><button class="b" data-k="up">↑</button><span class="x"></span>
+<button class="b" data-k="left">←</button><button class="b" data-k="down">↓</button><button class="b" data-k="right">→</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Consola</h2>
+<div id="out"></div>
+</div>
+
+<div class="card">
+<h2>Variables <span class="mu">en vivo</span></h2>
+<div id="vars">—</div>
+</div>
+
+<div class="card hide" id="stepCard">
+<h2>Paso a paso <span class="row"><button class="b" id="sPrev">◀ Atrás</button><button class="b" id="sNext">Siguiente ▶</button><button class="b" id="sExit">Salir</button></span></h2>
+<div id="stepBox"></div>
+</div>
+
+
+<div class="card hide" id="explainCard">
+<h2>Explicación línea a línea <button class="b" id="explainClose">Cerrar</button></h2>
+<div id="explain"></div>
+</div>
+
+<footer>NotaFlow Code Studio · beta 0.3 · las palabras del lenguaje van en inglés, las explicaciones en español</footer>
+</div>
+
+<script>
+// NotaFlow Code 0.3 - core
+const NF_KW = new Set(['var','const','global','if','else','while','repeat','for','to','foreach','in','function','return','break','continue','show','import','true','false','null','and','or','not']);
+const NF_STATEMENTS = ['show','var','const','global','if','else','while','repeat','for','foreach','function','return','break','continue','import'];
+const NF_TYPES = ['number','text','boolean','list','dict'];
+const UNSET = {
+}
+;
+class NFError extends Error {
+ constructor(m, line) {
+ super(m);
+ this.line = line;
+ }
+ }
+class Ret {
+ constructor(v) {
+ this.v = v;
+ }
+ }
+class Brk {
+}
+class Cont {
+}
+class Env {
+  constructor(p) {
+ this.vars = new Map();
+ this.types = new Map();
+ this.consts = new Set();
+ this.parent = p;
+ }
+  find(n) {
+ let e = this;
+ while (e) {
+ if (e.vars.has(n)) return e;
+ e = e.parent;
+ }
+ return null;
+ }
+  root() {
+ let e = this;
+ while (e.parent) e = e.parent;
+ return e;
+ }
+}
+const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function lev(a, b) {
+  let prev = Array.from({
+ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1;
+ i <= a.length;
+ i++) {
+    const cur = [i];
+    for (let j = 1;
+ j <= b.length;
+ j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function closest(word, list) {
+  let best = null, bd = 99;
+  for (const c of list) {
+ const d = lev(word, c);
+ if (d < bd) {
+ bd = d;
+ best = c;
+ }
+ }
+  return bd <= 2 && best !== word ? best : null;
+}
+
+function nfLex(src) {
+  const t = [];
+ let i = 0, line = 1;
+ const n = src.length;
+  const push = (type, value) => t.push({
+ type, value, line });
+  while (i < n) {
+    const c = src[i];
+    if (c === '\n') {
+ push('NL', '\n');
+ line++;
+ i++;
+ continue;
+ }
+    if (c === ' ' || c === '\t' || c === '\r') {
+ i++;
+ continue;
+ }
+    if (c === '/' && src[i + 1] === '/') {
+ while (i < n && src[i] !== '\n') i++;
+ continue;
+ }
+    if (c === '/' && src[i + 1] === '*') {
+      i += 2;
+      while (i < n && !(src[i] === '*' && src[i + 1] === '/')) {
+ if (src[i] === '\n') line++;
+ i++;
+ }
+      if (i >= n) throw new NFError('Block comment is not closed (missing */)', line);
+      i += 2;
+ continue;
+    }
+    if (/[0-9]/.test(c)) {
+      const s = i;
+ while (i < n && /[0-9.]/.test(src[i])) i++;
+      const v = src.slice(s, i);
+      if (isNaN(Number(v))) throw new NFError('Invalid number "' + v + '"', line);
+      push('NUM', Number(v));
+ continue;
+    }
+    if (/[A-Za-z_]/.test(c)) {
+      const s = i;
+ while (i < n && /[A-Za-z0-9_]/.test(src[i])) i++;
+      const w = src.slice(s, i);
+ push(NF_KW.has(w) ? 'KW' : 'ID', w);
+ continue;
+    }
+    if (c === '"') {
+      let s = '';
+ i++;
+      while (i < n && src[i] !== '"') {
+        if (src[i] === '\n') throw new NFError('Text is not closed (missing ")', line);
+        if (src[i] === '\\' && i + 1 < n) {
+          const e = src[i + 1];
+          if (e === '{') s += '\u0001';
+ else s += e === 'n' ? '\n' : e === 't' ? '\t' : e;
+          i += 2;
+        }
+ else s += src[i++];
+      }
+      if (i >= n) throw new NFError('Text is not closed (missing ")', line);
+      i++;
+ push('STR', s);
+ continue;
+    }
+    const two = src.substr(i, 2);
+    if (['==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '**'].includes(two)) {
+ push('OP', two);
+ i += 2;
+ continue;
+ }
+    if ('+-*/%<>=()[]{},:.'.includes(c)) {
+ push('OP', c);
+ i++;
+ continue;
+ }
+    throw new NFError('Unexpected character "' + c + '"', line);
+  }
+  push('EOF', null);
+  return t;
+}
+
+function nfParseTokens(toks) {
+  let p = 0;
+  const peek = (k = 0) => toks[Math.min(p + k, toks.length - 1)];
+  const next = () => toks[p++];
+  const isOp = (v, t = peek()) => t.type === 'OP' && t.value === v;
+  const isKw = (v, t = peek()) => t.type === 'KW' && t.value === v;
+  const desc = t => t.type === 'EOF' ? 'end of file' : t.type === 'NL' ? 'end of line' : '"' + t.value + '"';
+  const err = (m, t = peek()) => {
+ throw new NFError(m, t.line);
+ }
+;
+  const expectOp = v => {
+ if (!isOp(v)) err('Expected "' + v + '" but found ' + desc(peek()));
+ return next();
+ }
+;
+  const ident = () => {
+ const t = peek();
+ if (t.type !== 'ID') err('Expected a name but found ' + desc(t));
+ next();
+ return t.value;
+ }
+;
+  const skipNL = () => {
+ while (peek().type === 'NL') p++;
+ }
+;
+  const endStmt = () => {
+    if (peek().type === 'NL') {
+ skipNL();
+ return;
+ }
+    if (peek().type === 'EOF' || isOp('}')) return;
+    err('Unexpected ' + desc(peek()));
+  }
+;
+  const typeName = () => {
+    const t = peek();
+    if (t.type === 'ID' && NF_TYPES.includes(t.value)) {
+ next();
+ return t.value;
+ }
+    err('Expected a type: ' + NF_TYPES.join(', '));
+  }
+;
+  const fparams = () => {
+    expectOp('(');
+    const params = [];
+    if (!isOp(')')) {
+ params.push(ident());
+ while (isOp(',')) {
+ next();
+ params.push(ident());
+ }
+ }
+    expectOp(')');
+    return params;
+  }
+;
+  function block() {
+    expectOp('{');
+ const body = [];
+ skipNL();
+    while (!isOp('}')) {
+      if (peek().type === 'EOF') err('Missing "}" to close a block');
+      body.push(stmt());
+ skipNL();
+    }
+    next();
+ return body;
+  }
+  function stmt() {
+    const t = peek();
+    if (t.type === 'ID' && (peek(1).type === 'STR' || peek(1).type === 'NUM')) {
+      const s = closest(t.value, NF_STATEMENTS);
+      if (s) err('Unknown word "' + t.value + '". Did you mean "' + s + '"?', t);
+    }
+    if (t.type === 'KW') {
+      switch (t.value) {
+        case 'var': {
+ next();
+ const name = ident();
+ let type = null;
+          if (isOp(':')) {
+ next();
+ type = typeName();
+ }
+          let init = null;
+ if (isOp('=')) {
+ next();
+ init = expr();
+ }
+          endStmt();
+ return {
+ k: 'var', name, type, init, line: t.line }
+;
+ }
+        case 'const': {
+ next();
+ const name = ident();
+ expectOp('=');
+ const init = expr();
+ endStmt();
+ return {
+ k: 'const', name, init, line: t.line }
+;
+ }
+        case 'global': {
+ next();
+ const name = ident();
+ expectOp('=');
+ const init = expr();
+ endStmt();
+ return {
+ k: 'global', name, init, line: t.line }
+;
+ }
+        case 'show': {
+ next();
+ const e = expr();
+ endStmt();
+ return {
+ k: 'show', e, line: t.line }
+;
+ }
+        case 'import': {
+ next();
+ if (peek().type !== 'STR') err('Write the tab name in quotes, for example import "helpers"');
+          const name = next().value;
+ endStmt();
+ return {
+ k: 'import', name, line: t.line }
+;
+ }
+        case 'if': {
+ next();
+ const c = expr();
+ const th = block();
+ let el = null;
+          const save = p;
+ skipNL();
+          if (isKw('else')) {
+ next();
+ el = isKw('if') ? [stmt()] : block();
+ }
+ else p = save;
+          return {
+ k: 'if', c, th, el, line: t.line }
+;
+ }
+        case 'while': {
+ next();
+ const c = expr();
+ const body = block();
+ return {
+ k: 'while', c, body, line: t.line }
+;
+ }
+        case 'repeat': {
+ next();
+ const n = expr();
+ const body = block();
+ return {
+ k: 'repeat', n, body, line: t.line }
+;
+ }
+        case 'for': {
+ next();
+ const name = ident();
+ expectOp('=');
+          const a = expr();
+ if (!isKw('to')) err('Expected "to" in a for loop');
+ next();
+          const b = expr();
+ let st = null;
+ if (peek().type === 'ID' && peek().value === 'step') {
+ next();
+ st = expr();
+ }
+          const body = block();
+ return {
+ k: 'for', name, a, b, st, body, line: t.line }
+;
+ }
+        case 'foreach': {
+ next();
+ const name = ident();
+ if (!isKw('in')) err('Expected "in" in a foreach loop');
+ next();
+          const e = expr();
+ const body = block();
+ return {
+ k: 'foreach', name, e, body, line: t.line }
+;
+ }
+        case 'function': if (peek(1).type === 'ID') {
+ next();
+ const name = ident();
+ const params = fparams();
+ const body = block();
+ return {
+ k: 'fn', name, params, body, line: t.line }
+;
+ }
+ break;
+        case 'return': {
+ next();
+ let e = null;
+ if (peek().type !== 'NL' && peek().type !== 'EOF' && !isOp('}')) e = expr();
+ endStmt();
+ return {
+ k: 'return', e, line: t.line }
+;
+ }
+        case 'break': {
+ next();
+ endStmt();
+ return {
+ k: 'break', line: t.line }
+;
+ }
+        case 'continue': {
+ next();
+ endStmt();
+ return {
+ k: 'continue', line: t.line }
+;
+ }
+      }
+    }
+    const e = expr();
+    if (peek().type === 'OP' && ['=', '+=', '-=', '*=', '/='].includes(peek().value)) {
+      if (e.k !== 'id' && e.k !== 'index') err('Only a name, a list item or a dictionary key can be changed', t);
+      const op = next().value;
+ const v = expr();
+ endStmt();
+      return {
+ k: 'assign', target: e, op, v, line: t.line }
+;
+    }
+    endStmt();
+    return {
+ k: 'expr', e, line: t.line }
+;
+  }
+  function expr() {
+ return orE();
+ }
+  function orE() {
+ let l = andE();
+ while (isKw('or')) {
+ next();
+ l = {
+ k: 'or', l, r: andE() }
+;
+ }
+ return l;
+ }
+  function andE() {
+ let l = notE();
+ while (isKw('and')) {
+ next();
+ l = {
+ k: 'and', l, r: notE() }
+;
+ }
+ return l;
+ }
+  function notE() {
+ if (isKw('not')) {
+ next();
+ return {
+ k: 'un', op: 'not', e: notE() }
+;
+ }
+ return cmp();
+ }
+  function cmp() {
+    let l = add();
+    for (;
+;
+) {
+      const t = peek();
+      if (t.type === 'OP' && ['==', '!=', '<', '>', '<=', '>='].includes(t.value)) {
+ next();
+ l = {
+ k: 'bin', op: t.value, l, r: add() }
+;
+ }
+      else if (isKw('in')) {
+ next();
+ l = {
+ k: 'bin', op: 'in', l, r: add() }
+;
+ }
+      else break;
+    }
+    return l;
+  }
+  function add() {
+ let l = mul();
+ while (isOp('+') || isOp('-')) {
+ const op = next().value;
+ l = {
+ k: 'bin', op, l, r: mul() }
+;
+ }
+ return l;
+ }
+  function mul() {
+ let l = unary();
+ while (isOp('*') || isOp('/') || isOp('%')) {
+ const op = next().value;
+ l = {
+ k: 'bin', op, l, r: unary() }
+;
+ }
+ return l;
+ }
+  function unary() {
+ if (isOp('-')) {
+ next();
+ return {
+ k: 'un', op: '-', e: unary() }
+;
+ }
+ return power();
+ }
+  function power() {
+ const b = postfix();
+ if (isOp('**')) {
+ next();
+ return {
+ k: 'bin', op: '**', l: b, r: unary() }
+;
+ }
+ return b;
+ }
+  function postfix() {
+    let e = primary();
+    for (;
+;
+) {
+      if (isOp('(')) {
+        const line = toks[p - 1].line;
+ next();
+ const args = [];
+ skipNL();
+        if (!isOp(')')) {
+ args.push(expr());
+ skipNL();
+ while (isOp(',')) {
+ next();
+ skipNL();
+ args.push(expr());
+ skipNL();
+ }
+ }
+        expectOp(')');
+ e = {
+ k: 'call', f: e, args, line }
+;
+      }
+ else if (isOp('[')) {
+        next();
+ skipNL();
+ const i = expr();
+ skipNL();
+ expectOp(']');
+ e = {
+ k: 'index', o: e, i }
+;
+      }
+ else if (isOp('.')) {
+        next();
+ const n = ident();
+ e = {
+ k: 'index', o: e, i: {
+ k: 'lit', v: n }
+ }
+;
+      }
+ else break;
+    }
+    return e;
+  }
+  function tpl(t) {
+    const s = t.value;
+    if (s.indexOf('{') < 0) return {
+ k: 'lit', v: s.replace(/\u0001/g, '{') }
+;
+    const parts = [];
+ let buf = '';
+ let i = 0;
+    while (i < s.length) {
+      if (s[i] === '{') {
+        const j = s.indexOf('}', i);
+        if (j < 0) throw new NFError('Missing "}" inside text', t.line);
+        if (buf) {
+ parts.push(buf.replace(/\u0001/g, '{'));
+ buf = '';
+ }
+        parts.push(nfParseExpr(s.slice(i + 1, j), t.line));
+        i = j + 1;
+      }
+ else {
+ buf += s[i];
+ i++;
+ }
+    }
+    if (buf) parts.push(buf.replace(/\u0001/g, '{'));
+    return {
+ k: 'tpl', parts }
+;
+  }
+  function primary() {
+    const t = next();
+    switch (t.type) {
+      case 'NUM': return {
+ k: 'lit', v: t.value }
+;
+      case 'STR': return tpl(t);
+      case 'ID': return {
+ k: 'id', name: t.value, line: t.line }
+;
+      case 'KW':
+        if (t.value === 'true') return {
+ k: 'lit', v: true }
+;
+        if (t.value === 'false') return {
+ k: 'lit', v: false }
+;
+        if (t.value === 'null') return {
+ k: 'lit', v: null }
+;
+        if (t.value === 'function') {
+ const params = fparams();
+ const body = block();
+ return {
+ k: 'lambda', params, body, line: t.line }
+;
+ }
+        break;
+      case 'OP':
+        if (t.value === '(') {
+ skipNL();
+ const e = expr();
+ skipNL();
+ expectOp(')');
+ return e;
+ }
+        if (t.value === '[') {
+          const items = [];
+ skipNL();
+          if (!isOp(']')) {
+ items.push(expr());
+ skipNL();
+ while (isOp(',')) {
+ next();
+ skipNL();
+ items.push(expr());
+ skipNL();
+ }
+ }
+          expectOp(']');
+ return {
+ k: 'list', items }
+;
+        }
+        if (t.value === '{') {
+          const entries = [];
+ skipNL();
+          while (!isOp('}')) {
+            const kt = next();
+            if (kt.type !== 'ID' && kt.type !== 'STR') err('Dictionary keys must be names or text', kt);
+            skipNL();
+ expectOp(':');
+ skipNL();
+            entries.push([kt.value, expr()]);
+ skipNL();
+            if (isOp(',')) {
+ next();
+ skipNL();
+ }
+            else if (!isOp('}')) err('Expected "," or "}" in a dictionary');
+          }
+          next();
+ return {
+ k: 'dict', entries }
+;
+        }
+        break;
+    }
+    throw new NFError('Unexpected ' + desc(t), t.line);
+  }
+  return {
+    program() {
+ const prog = [];
+ skipNL();
+ while (peek().type !== 'EOF') {
+ prog.push(stmt());
+ skipNL();
+ }
+ return prog;
+ },
+    expression() {
+ skipNL();
+ const e = expr();
+ skipNL();
+ if (peek().type !== 'EOF') err('Unexpected ' + desc(peek()));
+ return e;
+ },
+  }
+;
+}
+function nfParse(src) {
+ return nfParseTokens(nfLex(src)).program();
+ }
+function nfParseExpr(text, line) {
+  const toks = nfLex(text);
+ toks.forEach(t => t.line = line);
+  return nfParseTokens(toks).expression();
+}
+
+function nfCreateRuntime(io) {
+  const LIMIT = 400000, TRACE_MAX = 2000;
+  let steps = 0, update = null, root = null, trace = null, loading = [], resolver = null, depth = 0;
+  const typeOf = v => v === null ? 'null' : Array.isArray(v) ? 'list' : v instanceof Map ? 'dict' : typeof v === 'number' ? 'number' : typeof v === 'string' ? 'text' : typeof v === 'boolean' ? 'boolean' : 'function';
+  const fmt = v => {
+    if (v === null || v === UNSET || v === undefined) return 'null';
+    if (typeof v === 'boolean') return v ? 'true' : 'false';
+    if (Array.isArray(v)) return '[' + v.map(q).join(', ') + ']';
+    if (v instanceof Map) return '{' + [...v].map(([k, x]) => k + ': ' + q(x)).join(', ') + '}';
+    if (typeof v === 'function') return '<built-in>';
+    if (v && v.fn) return '<function ' + v.name + '>';
+    return String(v);
+  }
+;
+  const q = v => typeof v === 'string' ? '"' + v + '"' : fmt(v);
+  const pl = v => typeof v === 'string' ? v : fmt(v);
+  const truthy = v => !(v === false || v === null || v === 0 || v === '' || v === UNSET);
+  const num = (v, op) => {
+ if (typeof v !== 'number') throw new Error('"' + op + '" needs numbers, but got ' + fmt(v));
+ return v;
+ }
+;
+  const chk = (v, t, fn) => {
+ if (t === 'list' && !Array.isArray(v)) throw new Error(fn + ' needs a list');
+ }
+;
+  const B = {
+    length: a => {
+ if (typeof a === 'string' || Array.isArray(a)) return a.length;
+ if (a instanceof Map) return a.size;
+ throw new Error('length needs a list, text or dictionary');
+ },
+    push: (l, v) => {
+ chk(l, 'list', 'push');
+ l.push(v);
+ return null;
+ },
+    pop: l => {
+ chk(l, 'list', 'pop');
+ return l.length ? l.pop() : null;
+ },
+    insert: (l, i, v) => {
+ chk(l, 'list', 'insert');
+ l.splice(i, 0, v);
+ return null;
+ },
+    remove: (l, i) => {
+ chk(l, 'list', 'remove');
+ if (i < 0 || i >= l.length) throw new Error('Index ' + i + ' is out of range');
+ return l.splice(i, 1)[0];
+ },
+    indexOf: (l, v) => {
+ if (typeof l === 'string') return l.indexOf(String(v));
+ chk(l, 'list', 'indexOf');
+ return l.indexOf(v);
+ },
+    slice: (l, a, b) => {
+ chk(l, 'list', 'slice');
+ return l.slice(a, b);
+ },
+    reverse: l => {
+ chk(l, 'list', 'reverse');
+ return l.reverse();
+ },
+    sort: l => {
+ chk(l, 'list', 'sort');
+ return l.sort((x, y) => typeof x === 'number' && typeof y === 'number' ? x - y : pl(x) < pl(y) ? -1 : pl(x) > pl(y) ? 1 : 0);
+ },
+    sum: l => {
+ chk(l, 'list', 'sum');
+ return l.reduce((s, x) => s + num(x, 'sum'), 0);
+ },
+    range: (a, b) => {
+ const r = [];
+ const s = a <= b ? 1 : -1;
+ for (let i = a;
+ s > 0 ? i <= b : i >= b;
+ i += s) r.push(i);
+ return r;
+ },
+    map: (l, f) => {
+ chk(l, 'list', 'map');
+ return l.map(x => call(f, [x], 0));
+ },
+    filter: (l, f) => {
+ chk(l, 'list', 'filter');
+ return l.filter(x => truthy(call(f, [x], 0)));
+ },
+    reduce: (l, f, start) => {
+ chk(l, 'list', 'reduce');
+ return l.reduce((acc, x) => call(f, [acc, x], 0), start);
+ },
+    randomPick: l => {
+ chk(l, 'list', 'randomPick');
+ if (!l.length) throw new Error('The list is empty');
+ return l[Math.floor(Math.random() * l.length)];
+ },
+    keys: m => {
+ if (!(m instanceof Map)) throw new Error('keys needs a dictionary');
+ return [...m.keys()];
+ },
+    values: m => {
+ if (!(m instanceof Map)) throw new Error('values needs a dictionary');
+ return [...m.values()];
+ },
+    hasKey: (m, k) => m instanceof Map && m.has(k),
+    upper: s => String(s).toUpperCase(),
+    lower: s => String(s).toLowerCase(),
+    trim: s => String(s).trim(),
+    split: (s, sep) => String(s).split(sep === undefined ? '' : String(sep)),
+    join: (l, sep) => {
+ chk(l, 'list', 'join');
+ return l.map(pl).join(sep === undefined ? '' : String(sep));
+ },
+    contains: (s, x) => Array.isArray(s) ? s.includes(x) : String(s).includes(String(x)),
+    replace: (s, a, b) => String(s).split(String(a)).join(String(b)),
+    startsWith: (s, x) => String(s).startsWith(String(x)),
+    str: v => pl(v),
+    num: v => {
+ if (typeof v === 'boolean' || v === null) throw new Error('Cannot convert ' + fmt(v) + ' to a number');
+ const n = Number(v);
+ if (isNaN(n)) throw new Error('Cannot convert "' + v + '" to a number');
+ return n;
+ },
+    type: v => typeOf(v),
+    abs: x => Math.abs(num(x, 'abs')),
+    min: (a, b) => Math.min(num(a, 'min'), num(b, 'min')),
+    max: (a, b) => Math.max(num(a, 'max'), num(b, 'max')),
+    floor: x => Math.floor(num(x, 'floor')),
+    ceil: x => Math.ceil(num(x, 'ceil')),
+    round: x => Math.round(num(x, 'round')),
+    sqrt: x => {
+ num(x, 'sqrt');
+ if (x < 0) throw new Error('sqrt needs a number that is 0 or more');
+ return Math.sqrt(x);
+ },
+    sin: x => Math.sin(num(x, 'sin')),
+    cos: x => Math.cos(num(x, 'cos')),
+    random: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
+    rgb: (r, g, b) => '#' + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join(''),
+    time: () => io.now(),
+    beep: (f, ms) => {
+ if (io.sound) io.sound(num(f, 'beep'), num(ms, 'beep'));
+ return null;
+ },
+    rect: (x, y, w, h, c) => {
+ io.draw.push({
+ t: 'rect', x, y, w, h, c: c || '#b06cff' });
+ return null;
+ },
+    circle: (x, y, r, c) => {
+ io.draw.push({
+ t: 'circle', x, y, r, c: c || '#b06cff' });
+ return null;
+ },
+    text: (s, x, y, c) => {
+ io.draw.push({
+ t: 'text', s: pl(s), x, y, c: c || '#f4eefe' });
+ return null;
+ },
+    line: (x1, y1, x2, y2, c) => {
+ io.draw.push({
+ t: 'line', x1, y1, x2, y2, c: c || '#f4eefe' });
+ return null;
+ },
+    clear: c => {
+ io.draw.push({
+ t: 'clear', c: c || '#000' });
+ return null;
+ },
+    key: n => io.keys.has(String(n).toLowerCase()),
+    PI: Math.PI,
+    WIDTH: 320,
+    HEIGHT: 240,
+  }
+;
+  const suggest = (n, env) => {
+    const names = [...Object.keys(B)];
+    for (let e = env;
+ e;
+ e = e.parent) names.push(...e.vars.keys());
+    const s = closest(n, names);
+    return s ? ' Did you mean "' + s + '"?' : '';
+  }
+;
+  const getVar = (n, env, line) => {
+    const f = env.find(n);
+    if (f) {
+ const v = f.vars.get(n);
+ if (v === UNSET) throw new NFError('"' + n + '" has no value yet', line);
+ return v;
+ }
+    if (hasOwn(B, n)) return B[n];
+    throw new NFError('Unknown name "' + n + '".' + suggest(n, env), line);
+  }
+;
+  const setVar = (n, v, env, line) => {
+    const f = env.find(n);
+    if (!f) throw new NFError('Use "var" to create "' + n + '" first', line);
+    if (f.consts.has(n)) throw new NFError('"' + n + '" is a constant and cannot be changed', line);
+    const ty = f.types.get(n);
+    if (ty && v !== null && typeOf(v) !== ty) throw new NFError('"' + n + '" is typed as ' + ty + ', but got ' + typeOf(v), line);
+    f.vars.set(n, v);
+  }
+;
+  const getIndex = (o, i, line) => {
+    if (o instanceof Map) return o.has(i) ? o.get(i) : null;
+    if (!(typeof o === 'string' || Array.isArray(o))) throw new NFError('Only lists, text and dictionaries can be read with [ ] or "."', line);
+    if (typeof i !== 'number' || !Number.isInteger(i)) throw new NFError('The position must be a whole number', line);
+    if (i < 0 || i >= o.length) throw new NFError('Index ' + i + ' is out of range (length ' + o.length + ')', line);
+    return o[i];
+  }
+;
+  const setIndex = (o, i, v, line) => {
+    if (o instanceof Map) {
+ o.set(i, v);
+ return;
+ }
+    if (!Array.isArray(o)) throw new NFError('Only lists and dictionaries can be changed with [ ]', line);
+    if (typeof i !== 'number' || !Number.isInteger(i) || i < 0 || i >= o.length) throw new NFError('Index ' + i + ' is out of range (length ' + o.length + ')', line);
+    o[i] = v;
+  }
+;
+  const arith = (op, l, r) => {
+    switch (op) {
+      case '+': if (typeof l === 'string' || typeof r === 'string') return pl(l) + pl(r);
+ return num(l, '+') + num(r, '+');
+      case '-': return num(l, '-') - num(r, '-');
+      case '*': if (typeof l === 'string' && typeof r === 'number') return l.repeat(Math.max(0, Math.floor(r)));
+ return num(l, '*') * num(r, '*');
+      case '/': {
+ const d = num(r, '/');
+ if (d === 0) throw new Error('Division by zero');
+ return num(l, '/') / d;
+ }
+      case '%': {
+ const d = num(r, '%');
+ if (d === 0) throw new Error('Division by zero');
+ return num(l, '%') % d;
+ }
+      case '**': return Math.pow(num(l, '**'), num(r, '**'));
+      case '==': return l === r;
+      case '!=': return l !== r;
+      case '<': case '>': case '<=': case '>=': {
+        if (typeof l !== typeof r || (typeof l !== 'number' && typeof l !== 'string')) throw new Error('Cannot compare ' + fmt(l) + ' and ' + fmt(r));
+        return op === '<' ? l < r : op === '>' ? l > r : op === '<=' ? l <= r : l >= r;
+      }
+      case 'in':
+        if (Array.isArray(r)) return r.includes(l);
+        if (typeof r === 'string') return r.includes(String(l));
+        if (r instanceof Map) return r.has(l);
+        throw new Error('"in" needs a list, text or dictionary');
+    }
+    throw new Error('Unknown operator ' + op);
+  }
+;
+  function call(f, args, line) {
+    if (typeof f === 'function') {
+      let r;
+      try {
+ r = f(...args);
+ }
+ catch (x) {
+ throw x instanceof NFError ? x : new NFError(x.message, line);
+ }
+      return r === undefined ? null : r;
+    }
+    if (f && f.fn) {
+      if (args.length !== f.params.length) throw new NFError(f.name + ' needs ' + f.params.length + ' value(s), but got ' + args.length, line);
+      const env = new Env(f.env);
+      f.params.forEach((p, i) => env.vars.set(p, args[i]));
+      depth++;
+      try {
+ execBlock(f.body, env);
+ }
+      catch (r) {
+        if (r instanceof Ret) return r.v;
+        if (r instanceof Brk || r instanceof Cont) throw new NFError('"break" and "continue" only work inside loops', line);
+        throw r;
+      }
+ finally {
+ depth--;
+ }
+      return null;
+    }
+    throw new NFError('Only functions can be called', line);
+  }
+  function ev(e, env) {
+    switch (e.k) {
+      case 'lit': return e.v;
+      case 'id': return getVar(e.name, env, e.line);
+      case 'tpl': return e.parts.map(x => typeof x === 'string' ? x : pl(ev(x, env))).join('');
+      case 'list': return e.items.map(x => ev(x, env));
+      case 'dict': {
+ const m = new Map();
+ for (const [k, x] of e.entries) m.set(k, ev(x, env));
+ return m;
+ }
+      case 'lambda': return {
+ fn: true, name: 'lambda', params: e.params, body: e.body, env }
+;
+      case 'un': {
+ const v = ev(e.e, env);
+ return e.op === 'not' ? !truthy(v) : -num(v, '-');
+ }
+      case 'and': return truthy(ev(e.l, env)) && truthy(ev(e.r, env));
+      case 'or': return truthy(ev(e.l, env)) || truthy(ev(e.r, env));
+      case 'bin': return arith(e.op, ev(e.l, env), ev(e.r, env));
+      case 'call': {
+ const f = ev(e.f, env);
+ const a = e.args.map(x => ev(x, env));
+ return call(f, a, e.line);
+ }
+      case 'index': return getIndex(ev(e.o, env), ev(e.i, env), e.line);
+    }
+    throw new Error('Unknown expression');
+  }
+  function snap(line) {
+    if (!trace || trace.length >= TRACE_MAX) return;
+    const vars = [];
+    for (const [k, v] of root.vars) if (!(v && v.fn) && typeof v !== 'function') vars.push([k, v === UNSET ? '(no value)' : q(v)]);
+    trace.push({
+ line, vars });
+  }
+  function tickStep(line) {
+ if (++steps > LIMIT) throw new NFError('Stopped: the program ran too long (possible infinite loop)', line);
+ }
+  function execBlock(stmts, env) {
+ for (const s of stmts) exec(s, env);
+ }
+  function importModule(name, env, line) {
+    if (!resolver) throw new NFError('Import is not available here', line);
+    const src = resolver(name);
+    if (src == null) throw new NFError('Tab "' + name + '" was not found to import', line);
+    if (loading.includes(name)) throw new NFError('Tab "' + name + '" imports itself', line);
+    loading.push(name);
+    const mod = new Env(null);
+    try {
+ execBlock(nfParse(src), mod);
+ }
+    catch (x) {
+ if (x instanceof NFError) throw new NFError('In tab "' + name + '": ' + x.message + (x.line ? ' (line ' + x.line + ')' : ''), line);
+ throw x;
+ }
+    finally {
+ loading.pop();
+ }
+    const r = env.root();
+    for (const [k, v] of mod.vars) if (k !== 'update' && !r.vars.has(k)) r.vars.set(k, v);
+  }
+  function exec(s, env) {
+    tickStep(s.line);
+    snap(s.line);
+    try {
+      switch (s.k) {
+        case 'var': {
+          const v = s.init ? ev(s.init, env) : UNSET;
+          if (v !== UNSET && s.type && v !== null && typeOf(v) !== s.type) throw new NFError('"' + s.name + '" is typed as ' + s.type + ', but got ' + typeOf(v), s.line);
+          env.vars.set(s.name, v);
+ if (s.type) env.types.set(s.name, s.type);
+ return;
+        }
+        case 'const': env.vars.set(s.name, ev(s.init, env));
+ env.consts.add(s.name);
+ return;
+        case 'global': env.root().vars.set(s.name, ev(s.init, env));
+ return;
+        case 'show': io.show(pl(ev(s.e, env)));
+ return;
+        case 'import': importModule(s.name, env, s.line);
+ return;
+        case 'if':
+          if (truthy(ev(s.c, env))) execBlock(s.th, new Env(env));
+          else if (s.el) execBlock(s.el, new Env(env));
+          return;
+        case 'while':
+          while (truthy(ev(s.c, env))) {
+            tickStep(s.line);
+            try {
+ execBlock(s.body, new Env(env));
+ }
+            catch (x) {
+ if (x instanceof Brk) break;
+ if (x instanceof Cont) continue;
+ throw x;
+ }
+          }
+          return;
+        case 'repeat': {
+          const n = num(ev(s.n, env), 'repeat');
+          for (let i = 0;
+ i < n;
+ i++) {
+            tickStep(s.line);
+            try {
+ execBlock(s.body, new Env(env));
+ }
+            catch (x) {
+ if (x instanceof Brk) break;
+ if (x instanceof Cont) continue;
+ throw x;
+ }
+          }
+          return;
+        }
+        case 'for': {
+          const a = num(ev(s.a, env), 'for'), b = num(ev(s.b, env), 'for');
+          const st = s.st ? num(ev(s.st, env), 'step') : (a <= b ? 1 : -1);
+          if (st === 0) throw new NFError('The step cannot be 0', s.line);
+          for (let i = a;
+ st > 0 ? i <= b : i >= b;
+ i += st) {
+            tickStep(s.line);
+            const sc = new Env(env);
+ sc.vars.set(s.name, i);
+            try {
+ execBlock(s.body, sc);
+ }
+            catch (x) {
+ if (x instanceof Brk) break;
+ if (x instanceof Cont) continue;
+ throw x;
+ }
+          }
+          return;
+        }
+        case 'foreach': {
+          const c = ev(s.e, env);
+          if (!Array.isArray(c) && typeof c !== 'string' && !(c instanceof Map)) throw new NFError('foreach needs a list, text or dictionary', s.line);
+          const items = c instanceof Map ? [...c.keys()] : [...c];
+          for (const it of items) {
+            tickStep(s.line);
+            const sc = new Env(env);
+ sc.vars.set(s.name, it);
+            try {
+ execBlock(s.body, sc);
+ }
+            catch (x) {
+ if (x instanceof Brk) break;
+ if (x instanceof Cont) continue;
+ throw x;
+ }
+          }
+          return;
+        }
+        case 'fn': env.vars.set(s.name, {
+ fn: true, name: s.name, params: s.params, body: s.body, env });
+ return;
+        case 'return':
+          if (depth === 0) throw new NFError('"return" can only be used inside a function', s.line);
+          throw new Ret(s.e ? ev(s.e, env) : null);
+        case 'break': throw new Brk();
+        case 'continue': throw new Cont();
+        case 'expr': ev(s.e, env);
+ return;
+        case 'assign': {
+          let v = ev(s.v, env);
+          if (s.op !== '=') v = arith(s.op[0], ev(s.target, env), v);
+          if (s.target.k === 'id') {
+ setVar(s.target.name, v, env, s.line);
+ return;
+ }
+          setIndex(ev(s.target.o, env), ev(s.target.i, env), v, s.line);
+          return;
+        }
+      }
+    }
+ catch (x) {
+      if (x instanceof NFError) {
+ if (x.line === undefined) x.line = s.line;
+ throw x;
+ }
+      if (x instanceof Ret || x instanceof Brk || x instanceof Cont) throw x;
+      throw new NFError(x.message, s.line);
+    }
+  }
+  return {
+    start(src, opts = {
+}) {
+      steps = 0;
+ update = null;
+ trace = opts.trace ? [] : null;
+ resolver = opts.resolve || null;
+      loading = [];
+ depth = 0;
+      const prog = nfParse(src);
+      root = new Env(null);
+      try {
+ execBlock(prog, root);
+ }
+      catch (x) {
+        if (x instanceof Ret) throw new NFError('"return" can only be used inside a function', 0);
+        if (x instanceof Brk || x instanceof Cont) throw new NFError('"break" and "continue" only work inside loops', 0);
+        throw x;
+      }
+      const u = root.vars.get('update');
+      update = (u && u.fn) ? u : null;
+      const t = trace;
+ trace = null;
+      return t;
+    },
+    tick() {
+ if (!update) return;
+ steps = 0;
+ call(update, [], 0);
+ },
+    hasUpdate: () => !!update,
+    steps: () => steps,
+    limit: LIMIT,
+    globals() {
+      if (!root) return [];
+      const out = [];
+      for (const [k, v] of root.vars) if (!(v && v.fn)) out.push([k, v === UNSET ? '(no value)' : q(v)]);
+      return out;
+    },
+  }
+;
+}
+
+</script>
+<script>
+const $ = s => document.querySelector(s);
+const BUILTINS = ['length','push','pop','insert','remove','indexOf','slice','reverse','sort','sum','range','map','filter','reduce','randomPick','keys','values','hasKey','upper','lower','trim','split','join','contains','replace','startsWith','str','num','type','abs','min','max','floor','ceil','round','sqrt','sin','cos','random','rgb','time','beep','rect','circle','text','line','clear','key','PI','WIDTH','HEIGHT'];
+const WORDS = [...new Set(['var','const','global','if','else','while','repeat','for','to','step','foreach','in','function','return','break','continue','show','import','true','false','null','and','or','not','number','text','boolean','list','dict'])];
+const EXPL = {
+ var: 'Crea una variable.', const: 'Crea una constante que no cambia.', show: 'Muestra algo en la consola.', if: 'Comprueba una condición.', else: 'Lo que pasa si no se cumple lo anterior.', while: 'Repite mientras se cumpla la condición.', for: 'Repite contando de un número a otro.', foreach: 'Recorre cada elemento de una lista.', repeat: 'Repite un número de veces.', function: 'Define una función.', return: 'Devuelve un resultado.', import: 'Trae cosas de otra pestaña.', break: 'Sale del bucle.', continue: 'Salta a la siguiente vuelta.', global: 'Cambia una variable global.' }
+;
+
+// ---------- state ----------
+const EXAMPLES = {
+"pong": {
+"title": "Pong vs IA", "code": "// NotaFlow Code - Pong vs AI\nvar pw = 8\nvar ph = 50\nvar py = 95\nvar ex = 302\nvar ey = 95\nvar bx = 160\nvar by = 120\nvar bvx = 3\nvar bvy = 2\nvar ps = 0\nvar es = 0\nvar over = false\nvar wasSpace = false\n\nfunction clamp(v, lo, hi) {\n    if v < lo {\n        return lo\n    }\n    if v > hi {\n        return hi\n    }\n    return v\n}\n\nfunction hit(ax, ay, aw, ah, cx, cy, cw, ch) {\n    return ax < cx + cw and ax + aw > cx and ay < cy + ch and ay + ah > cy\n}\n\nfunction serve(dir) {\n    bx = 160\n    by = 120\n    bvx = dir * 3\n    bvy = random(-2, 2)\n}\n\nfunction reset() {\n    ps = 0\n    es = 0\n    over = false\n    py = 95\n    ey = 95\n    serve(1)\n}\n\nfunction step() {\n    bx = bx + bvx\n    by = by + bvy\n    if by <= 0 or by >= 236 {\n        bvy = -bvy\n    }\n    if bvx < 0 and hit(bx - 4, by - 4, 8, 8, 10, py, pw, ph) {\n        bvx = clamp(-bvx * 1.05, -7, 7)\n        bvy = clamp(bvy + (by - (py + ph / 2)) / 10, -5, 5)\n    }\n    if bvx > 0 and hit(bx - 4, by - 4, 8, 8, ex, ey, pw, ph) {\n        bvx = clamp(-bvx * 1.05, -7, 7)\n        bvy = clamp(bvy + (by - (ey + ph / 2)) / 10, -5, 5)\n    }\n    if bx < 0 {\n        es = es + 1\n        serve(1)\n    }\n    if bx > 320 {\n        ps = ps + 1\n        serve(-1)\n    }\n    if ps >= 7 or es >= 7 {\n        over = true\n    }\n}\n\nfunction draw() {\n    clear(\"#0c0814\")\n    for y = 0 to 14 {\n        rect(158, y * 16 + 4, 4, 8, \"#4c1d95\")\n    }\n    rect(10, py, pw, ph, \"#d8b4fe\")\n    rect(ex, ey, pw, ph, \"#e879f9\")\n    circle(bx, by, 4, \"#fde047\")\n    text(ps, 120, 30, \"#f4eefe\")\n    text(es, 190, 30, \"#f4eefe\")\n    if over {\n        text(\"Pulsa SPACE\", 110, 120, \"#f4eefe\")\n    }\n}\n\nfunction update() {\n    if over {\n        if key(\"space\") and not wasSpace {\n            reset()\n        }\n    } else {\n        if key(\"up\") {\n            py = clamp(py - 4, 0, 240 - ph)\n        }\n        if key(\"down\") {\n            py = clamp(py + 4, 0, 240 - ph)\n        }\n        var target = by - ph / 2\n        if ey < target {\n            ey = clamp(ey + 2.6, 0, 240 - ph)\n        }\n        if ey > target {\n            ey = clamp(ey - 2.6, 0, 240 - ph)\n        }\n        step()\n    }\n    wasSpace = key(\"space\")\n    draw()\n}\n\nserve(1)\n"}, "breakout": {
+"title": "Breakout", "code": "// NotaFlow Code - Breakout\nvar px = 130\nvar pw = 60\nvar bx = 160\nvar by = 200\nvar bvx = 2\nvar bvy = -2.5\nvar lives = 3\nvar score = 0\nvar level = 1\nvar bricks = []\nvar over = false\nvar wasSpace = false\n\nfunction clamp(v, lo, hi) {\n    if v < lo {\n        return lo\n    }\n    if v > hi {\n        return hi\n    }\n    return v\n}\n\nfunction hit(ax, ay, aw, ah, cx, cy, cw, ch) {\n    return ax < cx + cw and ax + aw > cx and ay < cy + ch and ay + ah > cy\n}\n\nfunction buildBricks() {\n    bricks = []\n    for r = 0 to 4 {\n        for c = 0 to 7 {\n            push(bricks, [8 + c * 40, 30 + r * 14, r])\n        }\n    }\n}\n\nfunction serveBall() {\n    bx = px + pw / 2\n    by = 200\n    bvx = random(-1, 1) * 1.5\n    bvy = -(2 + level * 0.4)\n}\n\nfunction newGame() {\n    lives = 3\n    score = 0\n    level = 1\n    over = false\n    px = 130\n    buildBricks()\n    serveBall()\n}\n\nfunction step() {\n    bx = bx + bvx\n    by = by + bvy\n    if bx < 0 or bx > 316 {\n        bvx = -bvx\n    }\n    if by < 0 {\n        bvy = -bvy\n    }\n    if bvy > 0 and hit(bx - 4, by - 4, 8, 8, px, 224, pw, 8) {\n        bvy = -(2 + level * 0.4)\n        bvx = clamp(bvx + (bx - (px + pw / 2)) / 12, -4, 4)\n    }\n    if by > 236 {\n        lives = lives - 1\n        if lives <= 0 {\n            over = true\n        } else {\n            serveBall()\n        }\n    }\n    var keep = []\n    var broke = false\n    foreach b in bricks {\n        if broke == false and hit(bx - 4, by - 4, 8, 8, b[0], b[1], 36, 10) {\n            broke = true\n            score = score + 10 * level\n            bvy = -bvy\n        } else {\n            push(keep, b)\n        }\n    }\n    bricks = keep\n    if length(bricks) == 0 {\n        level = level + 1\n        buildBricks()\n        serveBall()\n    }\n}\n\nfunction draw() {\n    clear(\"#0c0814\")\n    var colors = [\"#e879f9\", \"#c084fc\", \"#a855f7\", \"#7c3aed\", \"#6d28d9\"]\n    foreach b in bricks {\n        rect(b[0], b[1], 36, 10, colors[b[2]])\n    }\n    rect(px, 224, pw, 8, \"#d8b4fe\")\n    circle(bx, by, 4, \"#fde047\")\n    text(\"Score \" + score + \"   Level \" + level, 6, 16, \"#f4eefe\")\n    text(\"Lives \" + lives, 260, 16, \"#c4b5fd\")\n    if over {\n        text(\"GAME OVER - SPACE\", 70, 120, \"#ff8fb1\")\n    }\n}\n\nfunction update() {\n    if over {\n        if key(\"space\") and not wasSpace {\n            newGame()\n        }\n    } else {\n        if key(\"left\") {\n            px = clamp(px - 5, 0, 320 - pw)\n        }\n        if key(\"right\") {\n            px = clamp(px + 5, 0, 320 - pw)\n        }\n        step()\n    }\n    wasSpace = key(\"space\")\n    draw()\n}\n\nnewGame()\n"}, "flappy": {
+"title": "Flappy", "code": "// NotaFlow Code - Flappy\nvar by = 100\nvar vy = 0\nvar bxp = 60\nvar pipes = []\nvar frame = 0\nvar score = 0\nvar best = 0\nvar over = false\nvar wasF = false\n\nfunction newGame() {\n    by = 100\n    vy = 0\n    pipes = []\n    frame = 0\n    score = 0\n    over = false\n}\n\nfunction endGame() {\n    over = true\n    if score > best {\n        best = score\n    }\n}\n\nfunction step() {\n    var flap = key(\"space\") or key(\"up\")\n    if flap and not wasF {\n        vy = -5.5\n    }\n    wasF = flap\n    vy = vy + 0.35\n    by = by + vy\n    frame = frame + 1\n    if frame % 90 == 0 {\n        push(pipes, [320, random(70, 160), 0])\n    }\n    var keep = []\n    foreach p in pipes {\n        p[0] = p[0] - 2\n        if p[2] == 0 and p[0] + 26 < bxp {\n            p[2] = 1\n            score = score + 1\n        }\n        if p[0] > -30 {\n            push(keep, p)\n        }\n    }\n    pipes = keep\n    if by > 226 or by < 0 {\n        endGame()\n    }\n    foreach p in pipes {\n        if hit(bxp, by, 14, 14, p[0], 0, 26, p[1] - 45) or hit(bxp, by, 14, 14, p[0], p[1] + 45, 26, 240) {\n            endGame()\n        }\n    }\n}\n\nfunction hit(ax, ay, aw, ah, cx, cy, cw, ch) {\n    return ax < cx + cw and ax + aw > cx and ay < cy + ch and ay + ah > cy\n}\n\nfunction draw() {\n    clear(\"#0c0814\")\n    foreach p in pipes {\n        rect(p[0], 0, 26, p[1] - 45, \"#7c3aed\")\n        rect(p[0], p[1] + 45, 26, 240 - p[1] - 45, \"#7c3aed\")\n    }\n    rect(0, 226, 320, 14, \"#4c1d95\")\n    circle(bxp + 7, by + 7, 7, \"#fde047\")\n    text(\"Score \" + score + \"   Best \" + best, 6, 16, \"#f4eefe\")\n    if over {\n        text(\"GAME OVER - SPACE\", 70, 120, \"#ff8fb1\")\n    }\n}\n\nfunction update() {\n    if over {\n        var f = key(\"space\") or key(\"up\")\n        if f and not wasF {\n            newGame()\n        }\n        wasF = f\n    } else {\n        step()\n    }\n    draw()\n}\n\nnewGame()\n"}, "shooter": {
+"title": "Space Shooter", "code": "// NotaFlow Code - Space Shooter\nvar sx = 152\nvar sy = 214\nvar bullets = []\nvar enemies = []\nvar score = 0\nvar level = 1\nvar lives = 3\nvar cooldown = 0\nvar spawnT = 0\nvar over = false\nvar wasSpace = false\n\nfunction clamp(v, lo, hi) {\n    if v < lo {\n        return lo\n    }\n    if v > hi {\n        return hi\n    }\n    return v\n}\n\nfunction hit(ax, ay, aw, ah, cx, cy, cw, ch) {\n    return ax < cx + cw and ax + aw > cx and ay < cy + ch and ay + ah > cy\n}\n\nfunction newGame() {\n    sx = 152\n    bullets = []\n    enemies = []\n    score = 0\n    level = 1\n    lives = 3\n    cooldown = 0\n    spawnT = 0\n    over = false\n}\n\nfunction step() {\n    if key(\"left\") {\n        sx = clamp(sx - 4, 0, 304)\n    }\n    if key(\"right\") {\n        sx = clamp(sx + 4, 0, 304)\n    }\n    if cooldown > 0 {\n        cooldown = cooldown - 1\n    }\n    if key(\"space\") and cooldown == 0 {\n        push(bullets, [sx + 6, sy - 8])\n        cooldown = 12\n    }\n    spawnT = spawnT + 1\n    var gap = 60 - level * 6\n    if gap < 15 {\n        gap = 15\n    }\n    if spawnT >= gap {\n        spawnT = 0\n        push(enemies, [random(0, 304), -16, 1 + level * 0.4])\n    }\n    var kb = []\n    foreach b in bullets {\n        b[1] = b[1] - 6\n        if b[1] > -10 {\n            push(kb, b)\n        }\n    }\n    bullets = kb\n    var ke = []\n    foreach e in enemies {\n        e[1] = e[1] + e[2]\n        var dead = false\n        var keepB = []\n        foreach b in bullets {\n            if dead == false and hit(b[0], b[1], 3, 8, e[0], e[1], 16, 16) {\n                dead = true\n            } else {\n                push(keepB, b)\n            }\n        }\n        bullets = keepB\n        if dead == false and hit(sx, sy, 16, 12, e[0], e[1], 16, 16) {\n            dead = true\n            lives = lives - 1\n            if lives <= 0 {\n                over = true\n            }\n        }\n        if e[1] > 240 {\n            dead = true\n            lives = lives - 1\n            if lives <= 0 {\n                over = true\n            }\n        }\n        if dead {\n            if e[1] <= 240 and e[1] > -16 {\n                score = score + 10\n            }\n        } else {\n            push(ke, e)\n        }\n    }\n    enemies = ke\n    level = 1 + (score - score % 100) / 100\n}\n\nfunction draw() {\n    clear(\"#0c0814\")\n    rect(sx, sy, 16, 12, \"#d8b4fe\")\n    rect(sx + 6, sy - 4, 4, 4, \"#f4eefe\")\n    foreach b in bullets {\n        rect(b[0], b[1], 3, 8, \"#fde047\")\n    }\n    foreach e in enemies {\n        circle(e[0] + 8, e[1] + 8, 8, \"#ff8fb1\")\n    }\n    text(\"Score \" + score + \"   Level \" + level, 6, 16, \"#f4eefe\")\n    text(\"Lives \" + lives, 260, 16, \"#c4b5fd\")\n    if over {\n        text(\"GAME OVER - SPACE\", 70, 120, \"#ff8fb1\")\n    }\n}\n\nfunction update() {\n    if over {\n        if key(\"space\") and not wasSpace {\n            newGame()\n        }\n    } else {\n        step()\n    }\n    wasSpace = key(\"space\")\n    draw()\n}\n\nnewGame()\n"}, "frogger": {
+"title": "Frogger", "code": "// NotaFlow Code - Frogger\nvar fx = 9\nvar fy = 14\nvar cars = []\nvar score = 0\nvar level = 1\nvar lives = 3\nvar over = false\nvar wU = false\nvar wD = false\nvar wL = false\nvar wR = false\nvar wSpace = false\n\nfunction hit(ax, ay, aw, ah, cx, cy, cw, ch) {\n    return ax < cx + cw and ax + aw > cx and ay < cy + ch and ay + ah > cy\n}\n\nfunction buildCars() {\n    cars = []\n    for r = 8 to 12 {\n        var dir = 1\n        if r % 2 == 0 {\n            dir = -1\n        }\n        for k = 0 to 2 {\n            push(cars, [k * 110 + random(0, 30), r, 32, dir * 1.2])\n        }\n    }\n}\n\nfunction resetFrog() {\n    fx = 9\n    fy = 14\n}\n\nfunction newGame() {\n    score = 0\n    level = 1\n    lives = 3\n    over = false\n    resetFrog()\n    buildCars()\n}\n\nfunction loseLife() {\n    lives = lives - 1\n    resetFrog()\n    if lives <= 0 {\n        over = true\n    }\n}\n\nfunction step() {\n    var u = key(\"up\")\n    var d = key(\"down\")\n    var l = key(\"left\")\n    var r = key(\"right\")\n    if u and not wU {\n        fy = fy - 1\n    }\n    if d and not wD and fy < 14 {\n        fy = fy + 1\n    }\n    if l and not wL and fx > 0 {\n        fx = fx - 1\n    }\n    if r and not wR and fx < 19 {\n        fx = fx + 1\n    }\n    wU = u\n    wD = d\n    wL = l\n    wR = r\n    if fy == 0 {\n        score = score + 1\n        level = 1 + (score - score % 5) / 5\n        resetFrog()\n        return\n    }\n    var sp = 1 + (level - 1) * 0.25\n    foreach c in cars {\n        c[0] = c[0] + c[3] * sp\n        if c[0] > 320 {\n            c[0] = -32\n        }\n        if c[0] < -32 {\n            c[0] = 320\n        }\n    }\n    foreach c in cars {\n        if hit(fx * 16 + 2, fy * 16 + 2, 12, 12, c[0], c[1] * 16 + 2, c[2], 12) {\n            loseLife()\n            return\n        }\n    }\n}\n\nfunction draw() {\n    clear(\"#0c0814\")\n    rect(0, 0, 320, 16 * 7, \"#1e1b4b\")\n    rect(0, 128, 320, 16 * 5, \"#2e1065\")\n    foreach c in cars {\n        rect(c[0], c[1] * 16 + 2, c[2], 12, \"#e879f9\")\n    }\n    rect(fx * 16 + 2, fy * 16 + 2, 12, 12, \"#86efac\")\n    text(\"Score \" + score + \"   Level \" + level, 6, 240 - 4, \"#f4eefe\")\n    text(\"Lives \" + lives, 250, 240 - 4, \"#c4b5fd\")\n    if over {\n        text(\"GAME OVER - SPACE\", 70, 120, \"#ff8fb1\")\n    }\n}\n\nfunction update() {\n    if over {\n        if key(\"space\") and not wSpace {\n            newGame()\n        }\n    } else {\n        step()\n    }\n    wSpace = key(\"space\")\n    draw()\n}\n\nnewGame()\n"}, "demo": {
+"title": "Demo: lenguaje nuevo", "code": "// Demo del lenguaje nuevo\nvar precio = 20\nvar nombres = [\"Ana\", \"Luis\", \"Eva\"]\nvar coche = {marca: \"Kia\", ruedas: 4}\n\nfunction saluda(nombre) {\n    return \"Hola, {nombre}!\"\n}\n\nforeach n in nombres {\n    show saluda(n)\n}\nshow \"Tu coche es un {coche.marca} con {coche.ruedas} ruedas\"\n\nfor i = 10 to 0 step -5 {\n    show i\n}\n\nvar total = 0\nrepeat 4 {\n    total += precio\n}\nshow \"Total: {total} euros\"\n\nconst IVA = 0.21\nshow \"Con IVA: {total * (1 + IVA)}\"\nshow map([1, 2, 3], function(x) {\n    return x * x\n})\n"}, "import": {
+"title": "Demo: import (pestaña helpers)", "code": "import \"helpers\"\nshow taxed(100)\n"}, "helpers": {
+"title": "Pestaña helpers (para import)", "code": "var TAX = 0.21\nfunction taxed(p) {\n    return p * (1 + TAX)\n}\n"}
+}
+;
+let files = [{
+ name: 'main', code: EXAMPLES.pong.code }], cur = 0;
+let projects = {
+}
+;
+try {
+ const s = JSON.parse(localStorage.getItem('nfc2') || 'null');
+ if (s && s.files && s.files.length) {
+ files = s.files;
+ cur = Math.min(s.cur || 0, files.length - 1);
+ }
+ }
+ catch (e) {
+}
+try {
+ projects = JSON.parse(localStorage.getItem('nfc2_proj') || '{}');
+ }
+ catch (e) {
+}
+const ta = $('#code'), pre = $('#hl'), gut = $('#gut'), out = $('#out'), cv = $('#cv'), cx = cv.getContext('2d');
+const keys = new Set();
+let rt = null, io = null, running = false, raf = 0, stat = [], stepTr = null, si = 0, frameN = 0;
+let hist = [], hi = -1, histT = 0, saveT = 0;
+
+// ---------- highlight ----------
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const TOK = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/g;
+function hl(text) {
+  let out = '', last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(text))) {
+    out += esc(text.slice(last, m.index));
+    const t = m[0];
+    let cls = '';
+    if (t.startsWith('//') || t.startsWith('/*')) cls = 'c';
+    else if (t[0] === '"') cls = 's';
+    else if (/^\d/.test(t)) cls = 'n';
+    else if (WORDS.includes(t)) cls = 'k';
+    else if (BUILTINS.includes(t)) cls = 'b2';
+    out += cls ? '<span class="' + cls + '">' + esc(t) + '</span>' : esc(t);
+    last = m.index + t.length;
+  }
+  return out + esc(text.slice(last));
+}
+function render() {
+  const v = ta.value;
+  pre.innerHTML = hl(v) + '\n';
+  const n = v.split('\n').length;
+  let g = '';
+ for (let i = 1;
+ i <= n;
+ i++) g += i + '\n';
+  gut.textContent = g;
+  syncScroll();
+}
+function syncScroll() {
+ pre.scrollTop = ta.scrollTop;
+ pre.scrollLeft = ta.scrollLeft;
+ gut.scrollTop = ta.scrollTop;
+ }
+ta.addEventListener('scroll', syncScroll);
+
+// ---------- undo / redo ----------
+function histPush() {
+  const v = ta.value;
+  if (hist[hi] === v) return;
+  hist = hist.slice(0, hi + 1);
+ hist.push(v);
+ hi = hist.length - 1;
+  if (hist.length > 200) {
+ hist.shift();
+ hi--;
+ }
+}
+function setCode(v, resetHist) {
+  ta.value = v;
+ files[cur].code = v;
+  if (resetHist) {
+ hist = [];
+ hi = -1;
+ }
+  histPush();
+ render();
+ saveState();
+ suggest();
+}
+$('#undo').onclick = () => {
+ if (hi > 0) {
+ hi--;
+ ta.value = hist[hi];
+ files[cur].code = ta.value;
+ render();
+ saveState();
+ }
+ }
+;
+$('#redo').onclick = () => {
+ if (hi < hist.length - 1) {
+ hi++;
+ ta.value = hist[hi];
+ files[cur].code = ta.value;
+ render();
+ saveState();
+ }
+ }
+;
+
+// ---------- autocomplete ----------
+function suggest() {
+  const before = ta.value.slice(0, ta.selectionStart);
+  const m = before.match(/[A-Za-z_]\w*$/);
+  const chips = $('#chips');
+ chips.innerHTML = '';
+  if (!m) return;
+  const w = m[0];
+  const ids = new Set([...ta.value.matchAll(/\b[A-Za-z_]\w*\b/g)].map(x => x[0]));
+  const pool = [...new Set([...WORDS, ...BUILTINS, ...ids])].filter(x => x.startsWith(w) && x !== w);
+  pool.slice(0, 8).forEach(x => {
+    const b = document.createElement('span');
+ b.className = 'chip';
+ b.textContent = x;
+    b.onclick = () => {
+      const s = ta.selectionStart;
+ const start = s - w.length;
+      ta.value = ta.value.slice(0, start) + x + ta.value.slice(s);
+      ta.selectionStart = ta.selectionEnd = start + x.length;
+      ta.focus();
+ setCode(ta.value);
+ chips.innerHTML = '';
+    }
+;
+    chips.appendChild(b);
+  });
+}
+ta.addEventListener('input', () => {
+  files[cur].code = ta.value;
+  render();
+ suggest();
+  clearTimeout(histT);
+ histT = setTimeout(histPush, 500);
+  clearTimeout(saveT);
+ saveT = setTimeout(saveState, 300);
+});
+ta.addEventListener('keyup', e => {
+ if (e.key.startsWith('Arrow')) suggest();
+ });
+ta.addEventListener('click', () => $('#chips').innerHTML = '');
+ta.addEventListener('keydown', e => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = ta.selectionStart;
+    ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(ta.selectionEnd);
+    ta.selectionStart = ta.selectionEnd = s + 4;
+    files[cur].code = ta.value;
+ render();
+  }
+});
+
+// ---------- tabs and storage ----------
+function saveState() {
+ try {
+ localStorage.setItem('nfc2', JSON.stringify({
+ files, cur }));
+ }
+ catch (e) {
+}
+ }
+function saveProjects() {
+ try {
+ localStorage.setItem('nfc2_proj', JSON.stringify(projects));
+ }
+ catch (e) {
+}
+ }
+function renderTabs() {
+  const t = $('#tabs');
+ t.innerHTML = '';
+  files.forEach((f, i) => {
+    const b = document.createElement('button');
+    b.className = 'b tab' + (i === cur ? ' on' : '');
+    b.textContent = f.name + '.nfc';
+    b.onclick = () => switchTab(i);
+    t.appendChild(b);
+  });
+  const lp = $('#plist');
+ lp.innerHTML = '';
+  Object.keys(projects).forEach(n => {
+ const o = document.createElement('option');
+ o.textContent = n;
+ lp.appendChild(o);
+ });
+}
+function switchTab(i) {
+  files[cur].code = ta.value;
+  cur = i;
+ setCode(files[cur].code, true);
+ renderTabs();
+ saveState();
+}
+$('#tadd').onclick = () => {
+  files[cur].code = ta.value;
+  const name = $('#tn').value.trim() || ('tab' + (files.length + 1));
+  files.push({
+ name, code: '// ' + name + '\n' });
+  cur = files.length - 1;
+ setCode(files[cur].code, true);
+ renderTabs();
+ saveState();
+}
+;
+$('#tren').onclick = () => {
+  const name = $('#tn').value.trim();
+ if (!name) return;
+  files[cur].name = name;
+ renderTabs();
+ saveState();
+}
+;
+$('#tdel').onclick = () => {
+  if (files.length === 1) {
+ log('Necesitas al menos una pestaña.', 'er');
+ return;
+ }
+  files.splice(cur, 1);
+ cur = 0;
+ setCode(files[0].code, true);
+ renderTabs();
+ saveState();
+}
+;
+$('#psave').onclick = () => {
+  const n = $('#pn').value.trim();
+ if (!n) {
+ log('Escribe un nombre para el proyecto.', 'er');
+ return;
+ }
+  files[cur].code = ta.value;
+  projects[n] = JSON.parse(JSON.stringify(files));
+ saveProjects();
+ renderTabs();
+ log('Proyecto "' + n + '" guardado.');
+}
+;
+$('#pload').onclick = () => {
+  const n = $('#plist').value;
+ if (!projects[n]) return;
+  files = JSON.parse(JSON.stringify(projects[n]));
+ cur = 0;
+ setCode(files[0].code, true);
+ renderTabs();
+ saveState();
+}
+;
+$('#pdel').onclick = () => {
+  const n = $('#plist').value;
+ if (!projects[n]) return;
+  delete projects[n];
+ saveProjects();
+ renderTabs();
+}
+;
+$('#copy').onclick = async () => {
+  const t = ta.value;
+  try {
+ await navigator.clipboard.writeText(t);
+ log('Código copiado. Pégalo donde quieras.');
+ }
+  catch (e) {
+ ta.select();
+ try {
+ document.execCommand('copy');
+ log('Código copiado.');
+ }
+ catch (_) {
+ log('No pude copiar: selecciónalo a mano.', 'er');
+ }
+ }
+}
+;
+$('#imp').onclick = () => $('#file').click();
+$('#file').onchange = e => {
+  const f = e.target.files[0];
+ if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    files[cur].code = ta.value;
+    files.push({
+ name: f.name.replace(/\.nfc$|\.txt$/, ''), code: String(r.result) });
+    cur = files.length - 1;
+ setCode(files[cur].code, true);
+ renderTabs();
+ saveState();
+  }
+;
+  r.readAsText(f);
+ e.target.value = '';
+}
+;
+$('#exp').onclick = () => {
+  files[cur].code = ta.value;
+  const name = (files[cur].name || 'programa') + '.nfc';
+  try {
+    const url = URL.createObjectURL(new Blob([ta.value], {
+ type: 'application/octet-stream' }));
+    const a = document.createElement('a');
+    a.href = url;
+ a.download = name;
+ document.body.appendChild(a);
+ a.click();
+    setTimeout(() => {
+ URL.revokeObjectURL(url);
+ a.remove();
+ }, 1000);
+    log('Exportado como ' + name + '. Si aquí tu navegador lo bloquea, usa 📋 Copiar código.');
+  }
+ catch (e) {
+ log('No pude exportar: usa 📋 Copiar código.', 'er');
+ }
+}
+;
+const exSel = $('#ex');
+Object.keys(EXAMPLES).forEach(k => {
+ const o = document.createElement('option');
+ o.value = k;
+ o.textContent = EXAMPLES[k].title;
+ exSel.appendChild(o);
+ });
+exSel.onchange = () => {
+  stop();
+ files[cur].code = ta.value;
+  files.push({
+ name: EXAMPLES[exSel.value].title.replace(/\s+/g, '_').toLowerCase(), code: EXAMPLES[exSel.value].code });
+  cur = files.length - 1;
+ setCode(files[cur].code, true);
+ renderTabs();
+ saveState();
+  exSel.value = '';
+}
+;
+
+// ---------- find / replace ----------
+let findPos = 0;
+$('#findBtn').onclick = () => $('#findBar').classList.toggle('hide');
+$('#fnext').onclick = () => {
+  const q = $('#fq').value;
+ if (!q) return;
+  let i = ta.value.indexOf(q, ta.selectionEnd);
+  if (i < 0) i = ta.value.indexOf(q);
+  if (i < 0) {
+ log('No encuentro "' + q + '".', 'er');
+ return;
+ }
+  ta.focus();
+ ta.selectionStart = i;
+ ta.selectionEnd = i + q.length;
+}
+;
+$('#frall').onclick = () => {
+  const q = $('#fq').value;
+ if (!q) return;
+  setCode(ta.value.split(q).join($('#fr').value));
+}
+;
+
+// ---------- output ----------
+function log(t, c) {
+ const d = document.createElement('div');
+ d.textContent = t;
+ if (c) d.className = c;
+ out.append(d);
+ out.scrollTop = out.scrollHeight;
+ }
+function errLog(e) {
+ const ln = e.line ? 'Línea ' + e.line + ': ' : '';
+ log('✖ ' + ln + e.message, 'er');
+ }
+
+// ---------- runtime ----------
+const resolve = n => {
+ const f = files.find(x => x.name === n);
+ return f ? f.code : null;
+ }
+;
+function mkIO() {
+  return {
+    draw: [], keys, now: () => performance.now() / 1000,
+    show: t => log(t),
+    sound: (f, ms) => {
+      try {
+        const a = new (window.AudioContext || window.webkitAudioContext)();
+        const o = a.createOscillator(), g = a.createGain();
+        o.frequency.value = f;
+ o.connect(g);
+ g.connect(a.destination);
+        g.gain.setValueAtTime(0.15, a.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + ms / 1000);
+        o.start();
+ o.stop(a.currentTime + ms / 1000 + 0.05);
+      }
+ catch (e) {
+}
+    },
+  }
+;
+}
+function stop() {
+ running = false;
+ cancelAnimationFrame(raf);
+ $('#run').textContent = '▶ Ejecutar';
+ $('#st').textContent = '';
+ }
+function paint(cmds) {
+  cx.fillStyle = '#000';
+ cx.fillRect(0, 0, cv.width, cv.height);
+  for (const c of cmds) {
+    if (c.t === 'clear') {
+ cx.fillStyle = c.c;
+ cx.fillRect(0, 0, cv.width, cv.height);
+ }
+    else if (c.t === 'rect') {
+ cx.fillStyle = c.c;
+ cx.fillRect(c.x, c.y, c.w, c.h);
+ }
+    else if (c.t === 'circle') {
+ cx.fillStyle = c.c;
+ cx.beginPath();
+ cx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+ cx.fill();
+ }
+    else if (c.t === 'text') {
+ cx.fillStyle = c.c;
+ cx.font = '16px system-ui';
+ cx.fillText(c.s, c.x, c.y);
+ }
+    else if (c.t === 'line') {
+ cx.strokeStyle = c.c;
+ cx.beginPath();
+ cx.moveTo(c.x1, c.y1);
+ cx.lineTo(c.x2, c.y2);
+ cx.stroke();
+ }
+  }
+}
+function showVars() {
+  const g = rt.globals();
+  $('#vars').textContent = g.length ? g.map(([k, v]) => k + ' = ' + v).join('\n') : '(sin variables)';
+}
+function loop() {
+  if (!running) return;
+  const cmds = [];
+ io.draw = cmds;
+  try {
+ if (rt.hasUpdate()) rt.tick();
+ else cmds.push(...stat);
+ }
+  catch (e) {
+ errLog(e);
+ stop();
+ return;
+ }
+  paint(cmds);
+  frameN++;
+  if (frameN % 15 === 0) {
+    showVars();
+    const used = rt.steps(), pct = used / rt.limit;
+    $('#st').innerHTML = '<span class="' + (pct > 0.8 ? 'warn' : '') + '">ops ' + used + ' / ' + rt.limit + '</span>';
+  }
+  raf = requestAnimationFrame(loop);
+}
+function run() {
+  stopScene();
+  stop();
+ out.innerHTML = '';
+ hideStep();
+  files[cur].code = ta.value;
+  io = mkIO();
+ rt = nfCreateRuntime(io);
+ stat = [];
+ frameN = 0;
+  try {
+ rt.start(ta.value, {
+ resolve });
+ stat = io.draw.slice();
+ }
+  catch (e) {
+ errLog(e);
+ paint([]);
+ showVars();
+ return;
+ }
+  running = true;
+ $('#run').textContent = '■ Parar';
+  loop();
+}
+$('#run').onclick = () => running ? stop() : run();
+$('#stopBtn').onclick = () => {stop();stopScene();};
+
+// ---------- fullscreen ----------
+const stage = $('#stage');
+function setFull(on) {
+  stage.classList.toggle('full', on);
+  $('#fs').textContent = on ? '✕ Salir de pantalla completa' : '⛶ Pantalla completa';
+}
+$('#fs').onclick = () => {
+  const on = !stage.classList.contains('full');
+  setFull(on);
+  try {
+    if (on && stage.requestFullscreen) stage.requestFullscreen().catch(() => {
+});
+    else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {
+});
+  }
+ catch (e) {
+}
+}
+;
+document.addEventListener('fullscreenchange', () => {
+ if (!document.fullscreenElement && stage.classList.contains('full')) setFull(false);
+ });
+addEventListener('keydown', e => {
+ if (e.key === 'Escape' && stage.classList.contains('full')) setFull(false);
+ });
+
+// ---------- step mode ----------
+function hideStep() {
+ stepTr = null;
+ $('#stepCard').classList.add('hide');
+ }
+function showStep() {
+  const box = $('#stepBox');
+  if (!stepTr || !stepTr.length) {
+ box.textContent = 'No hay pasos que mostrar.';
+ return;
+ }
+  const s = stepTr[si];
+  const line = (ta.value.split('\n')[s.line - 1] || '').trim();
+  box.textContent = 'Paso ' + (si + 1) + ' de ' + stepTr.length + '\nLínea ' + s.line + ': ' + line + '\n(valores antes de ejecutar esta línea)\n\n' + (s.vars.length ? s.vars.map(([k, v]) => k + ' = ' + v).join('\n') : '(sin variables)');
+}
+$('#step').onclick = () => {
+  stop();
+ out.innerHTML = '';
+ files[cur].code = ta.value;
+  const r = nfCreateRuntime(mkIO());
+  try {
+    stepTr = r.start(ta.value, {
+ trace: true, resolve });
+    si = 0;
+ $('#stepCard').classList.remove('hide');
+ showStep();
+  }
+ catch (e) {
+ errLog(e);
+ hideStep();
+ }
+}
+;
+$('#sNext').onclick = () => {
+ if (stepTr && si < stepTr.length - 1) {
+ si++;
+ showStep();
+ }
+ }
+;
+$('#sPrev').onclick = () => {
+ if (stepTr && si > 0) {
+ si--;
+ showStep();
+ }
+ }
+;
+$('#sExit').onclick = hideStep;
+
+// ---------- explain ----------
+$('#explainBtn').onclick = () => {
+  const lines = ta.value.split('\n');
+  const rows = [];
+  lines.forEach((l, i) => {
+    const t = l.trim();
+    if (!t || t.startsWith('//') || t === '}' || t === '{') return;
+    const first = (t.match(/^[A-Za-z_]\w*/) || [''])[0];
+    const txt = EXPL[first] || 'Cambia un valor o llama a una función.';
+    rows.push('Línea ' + (i + 1) + ': ' + t + '\n    → ' + txt);
+  });
+  $('#explain').textContent = rows.length ? rows.join('\n\n') : 'No hay líneas que explicar.';
+  $('#explainCard').classList.remove('hide');
+}
+;
+$('#explainClose').onclick = () => $('#explainCard').classList.add('hide');
+
+// ---------- theme ----------
+$('#theme').onclick = () => {
+ document.body.classList.toggle('light');
+ try {
+ localStorage.setItem('nfc2_theme', document.body.classList.contains('light') ? 'l' : 'd');
+ }
+ catch (e) {
+}
+ }
+;
+try {
+ if (localStorage.getItem('nfc2_theme') === 'l') document.body.classList.add('light');
+ }
+ catch (e) {
+}
+
+// ---------- controls ----------
+const MAP = {
+ ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', ' ': 'space' }
+;
+addEventListener('keydown', e => {
+  if (e.target === ta || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  const k = MAP[e.key] || MAP[e.key.toLowerCase()];
+  if (k) {
+ keys.add(k);
+ if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
+ }
+});
+addEventListener('keyup', e => {
+ const k = MAP[e.key] || MAP[e.key.toLowerCase()];
+ if (k) keys.delete(k);
+ });
+document.querySelectorAll('.pad [data-k]').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => {
+ e.preventDefault();
+ keys.add(k);
+ });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => keys.delete(k)));
+});
+
+// ---------- start ----------
+renderTabs();
+ta.value = files[cur].code;
+hist = [];
+ hi = -1;
+ histPush();
+render();
+paint([]);
+
+</script>
+
+<script>
+// NotaFlow Studio: scene, hierarchy, assets, animation, physics, UI and package tools.
+(()=>{
+ const $s=id=>document.getElementById(id);
+ const state={
+objects:[{
+id:1,name:'Main Camera',type:'camera',x:160,y:120,w:80,h:60,color:'#6d28d9',visible:true,locked:true},{
+id:2,name:'Player',type:'rect',x:150,y:105,w:24,h:30,color:'#d8b4fe',visible:true,solid:true,body:true,gravity:true,velocityX:0,velocityY:0},{
+id:3,name:'Ground',type:'rect',x:160,y:220,w:260,h:18,color:'#6b5b86',visible:true,solid:true,body:false,gravity:false}],selected:2,next:4,assets:[],keys:[],ui:[{
+id:1,name:'Título',type:'text',x:160,y:48,w:180,h:30,text:'Mi juego',color:'#ffffff',visible:true,enabled:true},{
+id:2,name:'Botón',type:'button',x:160,y:190,w:110,h:36,text:'JUGAR',color:'#7c3aed',visible:true,enabled:true,action:'log',actionValue:'¡Botón pulsado!'}],uiSel:2,uiNext:3,physics:{
+gx:0,gy:9.8,time:1,mode:'discrete',friction:.4,bounce:0}
+}
+;
+ const sc=$s('sceneCanvas'), sx=sc.getContext('2d'), uc=$s('uiCanvas'), ux=uc.getContext('2d');
+ let drag=null,uiDrag=null,animTimer=null;
+ let sceneRunning=false,sceneFrame=0,sceneLast=0,sceneKeys=new Set(),sceneImageCache=new Map(),sceneMessage="",sceneMessageUntil=0;
+ // ---------------------------------------------------------------
+ // Project persistence layer
+ // Keeps the visual project separate from the NFC editor's own tabs.
+ // The browser stores a lightweight snapshot; exported packages carry
+ // the full project data, including imported asset data when available.
+ // ---------------------------------------------------------------
+ let projectDirty = false;
+ let projectSaveTimer = null;
+ const STUDIO_STORAGE_KEY = 'notaflow_studio_beta03';
+ const markProjectDirty = (reason='Cambios sin guardar') => {
+   projectDirty = true;
+   const label = $s('projectModified');
+   if (label) label.textContent = reason;
+   if (projectSaveTimer) clearTimeout(projectSaveTimer);
+   projectSaveTimer = setTimeout(saveStudioSnapshot, 650);
+ }
+;
+ const safeClone = value => JSON.parse(JSON.stringify(value));
+ function studioSnapshot(){
+   files[cur].code = ta.value;
+   return {
+     version: 3,
+     name: $s('buildName').value || 'Mi proyecto',
+     files: files.map(f=>({
+name:f.name,code:f.code})),
+     currentTab: cur,
+     scene: state.objects,
+     sceneSettings:{background:state.background||'#100b1b'},
+     selected: state.selected,
+     nextObjectId: state.next,
+     settings:{sceneGrid:$s('sceneGrid').checked,sceneSnap:$s('sceneSnap').checked,sceneSnapSize:+$s('sceneSnapSize').value},
+     assets: state.assets,
+     animation: {
+name:$s('animName').value,keyframes:state.keys},
+     physics: state.physics,
+     ui: state.ui,
+     uiSelected: state.uiSel,
+     nextUiId: state.uiNext
+   }
+;
+ }
+ function saveStudioSnapshot(){
+   try {
+     localStorage.setItem(STUDIO_STORAGE_KEY, JSON.stringify(studioSnapshot()));
+     projectDirty = false;
+     if ($s('projectModified')) $s('projectModified').textContent='Guardado automáticamente';
+     if ($s('autosaveStatus')) $s('autosaveStatus').textContent='Autoguardado local activo';
+   }
+ catch(error) {
+     if ($s('autosaveStatus')) $s('autosaveStatus').textContent='Memoria local llena: exporta el proyecto';
+     if ($s('projectModified')) $s('projectModified').textContent='No se pudo guardar: '+error.message;
+   }
+ }
+ function restoreStudioSnapshot(){
+   try {
+     const raw=localStorage.getItem(STUDIO_STORAGE_KEY);
+     if(!raw) return false;
+     const d=JSON.parse(raw);
+     if(!d || d.version<1 || !Array.isArray(d.files) || !d.files.length) return false;
+     files=d.files;
+ cur=Math.max(0,Math.min(d.currentTab||0,files.length-1));
+     state.objects=Array.isArray(d.scene)?d.scene:state.objects;
+state.background=d.sceneSettings?.background||'#100b1b';
+if($s('sceneBackground'))$s('sceneBackground').value=state.background;
+     state.selected=d.selected ?? state.objects[0]?.id ?? null;
+     state.nextObjectId=d.nextObjectId || Math.max(0,...state.objects.map(o=>o.id||0))+1;
+     state.assets=Array.isArray(d.assets)?d.assets:[];
+     state.keys=d.animation?.keyframes||[];
+     state.physics=d.physics||state.physics;
+     state.ui=Array.isArray(d.ui)?d.ui:state.ui;
+     state.uiSel=d.uiSelected ?? state.ui[0]?.id ?? null;
+     state.uiNext=d.nextUiId || Math.max(0,...state.ui.map(o=>o.id||0))+1;
+     if(d.settings){$s('sceneGrid').checked=d.settings.sceneGrid!==false;$s('sceneSnap').checked=d.settings.sceneSnap!==false;$s('sceneSnapSize').value=String(d.settings.sceneSnapSize||16)}
+     $s('buildName').value=d.name||'Mi proyecto';
+     $s('animName').value=d.animation?.name||'Nueva animación';
+     return true;
+   }
+ catch(error) {
+     console.warn('No se pudo recuperar el proyecto visual:',error);
+     return false;
+   }
+ }
+ function downloadBlob(blob, filename){
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+ a.href=url;
+ a.download=filename;
+   document.body.appendChild(a);
+ a.click();
+ a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }
+ function cleanFilename(value){
+   return String(value||'proyecto').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'proyecto';
+ }
+
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
+[c]));
+ function sceneDraw(){
+ sx.clearRect(0,0,640,480); sx.fillStyle=state.background||'#100b1b'; sx.fillRect(0,0,640,480);
+ if($s('sceneGrid').checked){sx.strokeStyle='rgba(200,170,255,.13)';sx.lineWidth=1;for(let x=0;x<=640;x+=32){sx.beginPath();sx.moveTo(x,0);sx.lineTo(x,480);sx.stroke()}for(let y=0;y<=480;y+=32){sx.beginPath();sx.moveTo(0,y);sx.lineTo(640,y);sx.stroke()}}
+ state.objects.forEach(o=>{if(o.visible===false)return;const x=(o.x-o.w/2)*2,y=(o.y-o.h/2)*2,w=o.w*2,h=o.h*2;
+  sx.save();sx.globalAlpha=o.opacity==null?1:o.opacity;sx.fillStyle=o.color||'#a78bfa';sx.strokeStyle=state.selected===o.id?'#facc15':'#b89adf';sx.lineWidth=state.selected===o.id?3:1;
+  if(o.type==='circle'){sx.beginPath();sx.ellipse(o.x*2,o.y*2,Math.max(2,o.w),Math.max(2,o.h),0,0,Math.PI*2);sx.fill();sx.stroke()}
+  else if(o.type==='text'){sx.font=`${o.fontSize||16}px system-ui`;sx.textAlign='center';sx.fillText(o.text||o.name,o.x*2,o.y*2);sx.strokeRect(x,y,w,h)}
+  else if(o.type==='sprite'&&o.asset){const a=state.assets.find(a=>a.name===o.asset&&a.kind==='image');if(a?.dataURL){let im=sceneImageCache.get(a.name);if(!im){im=new Image();im.src=a.dataURL;sceneImageCache.set(a.name,im)}if(im.complete&&im.naturalWidth)sx.drawImage(im,x,y,w,h);else{sx.fillRect(x,y,w,h)}}else sx.fillRect(x,y,w,h);sx.strokeRect(x,y,w,h)}
+  else {sx.fillRect(x,y,w,h);sx.strokeRect(x,y,w,h)}
+  if(state.selected===o.id){sx.setLineDash([5,4]);sx.strokeStyle='#facc15';sx.strokeRect(x-4,y-4,w+8,h+8)}
+  sx.globalAlpha=1;sx.fillStyle='#fff';sx.font='14px system-ui';sx.textAlign='left';sx.fillText(o.name,x,y-7);sx.restore();
+ });
+ }
+
+ function snapCoordinate(value){
+   if(!$s('sceneSnap').checked) return Math.round(value);
+   const step=Number($s('sceneSnapSize').value)||16;
+   return Math.round(value/step)*step;
+ }
+ function selectedSceneObject(){
+return state.objects.find(o=>o.id===state.selected)||null}
+ function duplicateSceneObject(){
+   const source=selectedSceneObject();
+ if(!source) return;
+   const id=state.next++;
+   const copy={
+...safeClone(source),id,name:source.name+' copia',x:Math.min(304,source.x+16),y:Math.min(224,source.y+16)}
+;
+   state.objects.push(copy);
+ selectObj(id);
+ sceneDraw();
+ projectStats();
+ markProjectDirty('Objeto duplicado');
+ }
+ function exportScene(){
+   const data={
+format:'NotaFlowScene',version:1,width:320,height:240,objects:state.objects}
+;
+   downloadBlob(new Blob([JSON.stringify(data,null,2)],{
+type:'application/json'}),cleanFilename($s('buildName').value)+'_scene.json');
+ }
+ function importSceneFile(file){
+   const reader=new FileReader();
+   reader.onload=()=>{
+     try{
+       const data=JSON.parse(reader.result);
+       if(data.format!=='NotaFlowScene'||!Array.isArray(data.objects)) throw new Error('El archivo no contiene una escena NotaFlow válida.');
+       if(data.objects.length>500) throw new Error('La escena supera el límite de 500 objetos.');
+       const normalized=data.objects.map((o,i)=>({
+         id:Number.isFinite(+o.id)?+o.id:i+1,
+         name:String(o.name||'Objeto '+(i+1)).slice(0,80),
+         type:['rect','circle','camera','sprite','text'].includes(o.type)?o.type:'rect',
+         x:Number.isFinite(+o.x)?+o.x:160,
+         y:Number.isFinite(+o.y)?+o.y:120,
+         w:Math.max(1,Math.min(640,Number(o.w)||32)),
+         h:Math.max(1,Math.min(480,Number(o.h)||32)),
+         color:/^#[0-9a-f]{6}$/i.test(o.color)?o.color:'#a78bfa'
+       }));
+       state.objects=normalized;
+ state.next=Math.max(0,...normalized.map(o=>o.id))+1;
+       state.selected=normalized[0]?.id??null;
+ renderHierarchy();
+ selectObj(state.selected);
+ sceneDraw();
+ projectStats();
+ markProjectDirty('Escena importada');
+       $s('buildStatus').textContent='Escena importada: '+normalized.length+' objetos.';
+     }
+catch(error){
+$s('buildStatus').textContent='No se pudo importar la escena: '+error.message;
+}
+   }
+;
+   reader.readAsText(file);
+ }
+ function renderHierarchy(){
+ $s('hierarchy').innerHTML=state.objects.map(o=>`<div class="studio-item ${o.id===state.selected?'selected':''}" data-id="${o.id}"><span>${o.type==='camera'?'📷':o.type==='circle'?'●':o.type==='sprite'?'▧':o.type==='text'?'T':'▰'} ${esc(o.name)}</span><span>›</span></div>`).join('');
+$s('hierarchy').querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>selectObj(+el.dataset.id));
+ }
+ function selectObj(id){
+ state.selected=id;const o=state.objects.find(x=>x.id===id);renderHierarchy();
+ if(!o){$s('inspector').innerHTML='Selecciona un objeto';sceneDraw();return}
+ const assetOptions=state.assets.filter(a=>a.kind==='image').map(a=>`<option value="${esc(a.name)}" ${o.asset===a.name?'selected':''}>${esc(a.name)}</option>`).join('');
+ $s('inspector').innerHTML=`<label>Nombre<input class="in" id="oName" value="${esc(o.name)}"></label><label>Tipo<select class="in" id="oType"><option value="rect">Rectángulo</option><option value="circle">Círculo</option><option value="sprite">Sprite</option><option value="text">Texto</option><option value="camera">Cámara</option></select></label><label>Posición X<input class="in" type="number" id="oX" value="${o.x}"></label><label>Posición Y<input class="in" type="number" id="oY" value="${o.y}"></label><label>Ancho<input class="in" type="number" id="oW" min="1" value="${o.w}"></label><label>Alto<input class="in" type="number" id="oH" min="1" value="${o.h}"></label><label>Color<input class="in" type="color" id="oColor" value="${o.color||'#a78bfa'}"></label><label>Opacidad<input class="in" type="number" id="oOpacity" min="0" max="1" step="0.05" value="${o.opacity??1}"></label><label>Texto (si aplica)<input class="in" id="oText" value="${esc(o.text||'')}"></label><label>Imagen (sprite)<select class="in" id="oAsset"><option value="">Sin imagen</option>${assetOptions}</select></label><label><input type="checkbox" id="oVisible" ${o.visible!==false?'checked':''}> Visible</label><label><input type="checkbox" id="oSolid" ${o.solid?'checked':''}> Collider / Sólido</label><label><input type="checkbox" id="oBody" ${o.body?'checked':''}> Rigidbody</label><label><input type="checkbox" id="oGravity" ${o.gravity?'checked':''}> Usar gravedad</label><label>Velocidad X<input class="in" type="number" id="oVX" step="0.1" value="${o.velocityX||0}"></label><label>Velocidad Y<input class="in" type="number" id="oVY" step="0.1" value="${o.velocityY||0}"></label><label>Etiqueta<input class="in" id="oTag" value="${esc(o.tag||'Untagged')}"></label>`;
+ $s('oType').value=o.type;
+ const ids=['oName','oType','oX','oY','oW','oH','oColor','oOpacity','oText','oAsset','oVisible','oSolid','oBody','oGravity','oVX','oVY','oTag'];
+ const keys=['name','type','x','y','w','h','color','opacity','text','asset','visible','solid','body','gravity','velocityX','velocityY','tag'];
+ ids.forEach((id,i)=>$s(id).addEventListener('input',e=>{const k=keys[i];o[k]=e.target.type==='checkbox'?e.target.checked:['x','y','w','h','opacity','velocityX','velocityY'].includes(k)?Number(e.target.value):e.target.value;sceneDraw();renderHierarchy();markProjectDirty('Componente/propiedad modificada')}));
+ sceneDraw();
+ }
+
+ function addObj(type='rect'){
+const id=state.next++;
+state.objects.push({
+id,name:type==='circle'?'Circle '+id:type==='sprite'?'Sprite '+id:type==='text'?'Text '+id:'Object '+id,type,x:160,y:120,w:type==='circle'?18:40,h:type==='circle'?18:30,color:'#a78bfa',visible:true,solid:false,body:false,gravity:false,text:type==='text'?'Texto nuevo':''});
+selectObj(id);
+markProjectDirty('Objeto añadido')}
+ $s('objAdd').onclick=()=>addObj();
+$s('objRect').onclick=()=>addObj('rect');
+$s('objCircle').onclick=()=>addObj('circle');
+$s('objSprite').onclick=()=>addObj('sprite');
+$s('objText').onclick=()=>addObj('text');
+$s('objDelete').onclick=()=>{
+state.objects=state.objects.filter(o=>o.id!==state.selected);
+state.selected=state.objects[0]?.id||null;
+selectObj(state.selected);markProjectDirty('Objeto eliminado');projectStats()}
+;
+$s('sceneGrid').onchange=sceneDraw;
+ $s('sceneBackground').value=state.background||'#100b1b';
+ $s('sceneBackground').oninput=e=>{state.background=e.target.value;sceneDraw();markProjectDirty('Fondo de escena modificado')};
+ $s('objDuplicate').onclick=duplicateSceneObject;
+ $s('sceneExport').onclick=exportScene;
+ $s('sceneImport').onclick=()=>$s('sceneFile').click();
+ $s('sceneFile').onchange=e=>{
+const f=e.target.files[0];
+if(f)importSceneFile(f);
+e.target.value=''}
+;
+ $s('sceneSnap').onchange=sceneDraw;
+$s('sceneSnapSize').onchange=sceneDraw;
+
+ sc.addEventListener('pointerdown',e=>{
+const r=sc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,y=(e.clientY-r.top)/r.height*240;
+const o=[...state.objects].reverse().find(o=>Math.abs(o.x-x)<=o.w/2+4&&Math.abs(o.y-y)<=o.h/2+4);
+if(o){
+selectObj(o.id);
+drag={
+id:o.id,dx:o.x-x,dy:o.y-y}
+;
+sc.setPointerCapture(e.pointerId)}
+});
+sc.addEventListener('pointermove',e=>{
+if(!drag)return;
+const r=sc.getBoundingClientRect(),o=state.objects.find(o=>o.id===drag.id);
+o.x=Math.max(o.w/2,Math.min(320-o.w/2,snapCoordinate((e.clientX-r.left)/r.width*320+drag.dx)));
+o.y=Math.max(o.h/2,Math.min(240-o.h/2,snapCoordinate((e.clientY-r.top)/r.height*240+drag.dy)));
+sceneDraw();if($s('oX'))$s('oX').value=o.x;if($s('oY'))$s('oY').value=o.y;
+markProjectDirty('Escena modificada')});
+sc.addEventListener('pointerup',()=>drag=null);
+ function assetsRender(){
+   $s('assetList').innerHTML=state.assets.map((a,i)=>`<div class="studio-item" data-asset="${i}"><span>${a.kind==='image'?'🖼️':a.kind==='audio'?'🔊':'📄'} ${esc(a.name)} <small>(${Math.round(a.size/1024)} KB)</small></span><button class="b" data-del="${i}" aria-label="Eliminar ${esc(a.name)}">✕</button></div>`).join('')||'<div class="studio-empty">Todavía no hay recursos importados.</div>';
+   $s('assetList').querySelectorAll('[data-asset]').forEach(el=>el.addEventListener('click',e=>{
+if(e.target.closest('[data-del]'))return;
+assetPreview(+el.dataset.asset)}));
+   $s('assetList').querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{
+e.stopPropagation();
+state.assets.splice(+b.dataset.del,1);
+assetsRender();
+projectStats();
+markProjectDirty('Recurso eliminado')});
+ }
+ function assetPreview(index){
+   const a=state.assets[index];
+if(!a)return;
+   const host=$s('assetPreview');
+   const details=`<b>${esc(a.name)}</b><br>Tipo: ${esc(a.type||'desconocido')} · Tamaño: ${Math.round((a.size||0)/1024)} KB`;
+   if(a.kind==='image'&&a.dataURL)host.innerHTML=details+`<br><img class="studio-preview" src="${a.dataURL}" alt="Vista previa de ${esc(a.name)}">`;
+   else if(a.kind==='audio'&&a.dataURL)host.innerHTML=details+`<br><audio controls style="width:100%;margin-top:8px" src="${a.dataURL}"></audio>`;
+   else host.innerHTML=details+(a.dataURL?'<br><span class="studio-small">Recurso incrustado en el proyecto.</span>':'<br><span class="studio-small">Este recurso aún no tiene datos incrustados.</span>');
+ }
+ function addAssets(list){
+   [...list].forEach(file=>{
+     if(state.assets.length>=100){
+$s('buildStatus').textContent='Límite alcanzado: máximo 100 recursos.';
+return;
+}
+     if(file.size>5*1024*1024){
+$s('buildStatus').textContent='Se omitió '+file.name+': supera 5 MB.';
+return;
+}
+     const asset={
+name:file.name,size:file.size,kind:file.type.startsWith('image/')?'image':file.type.startsWith('audio/')?'audio':'file',type:file.type,dataURL:null}
+;
+     state.assets.push(asset);
+     const reader=new FileReader();
+reader.onload=()=>{
+asset.dataURL=String(reader.result);
+markProjectDirty('Recurso añadido');
+}
+;
+reader.onerror=()=>{
+$s('buildStatus').textContent='No se pudo leer '+file.name}
+;
+reader.readAsDataURL(file);
+   });
+   assetsRender();
+projectStats();
+markProjectDirty('Recursos modificados');
+ }
+ $s('assetFiles').onchange=e=>addAssets(e.target.files);
+$s('assetClear').onclick=()=>{
+state.assets=[];
+assetsRender();
+projectStats();markProjectDirty('Recursos eliminados')}
+;
+const drop=$s('assetDrop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{
+e.preventDefault();
+drop.style.background='var(--card2)'}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{
+e.preventDefault();
+drop.style.background='';
+if(ev==='drop')addAssets(e.dataTransfer.files)}));
+ function animRender(){
+$s('keyCount').textContent=state.keys.length;
+$s('timeline').innerHTML=state.keys.map((k,i)=>`<div class="studio-item"><span>◆ ${k.time.toFixed(1)}s · X ${k.x}, Y ${k.y}</span><button class="b" data-kdel="${i}">✕</button></div>`).join('')||'<span class="studio-small">Sin keyframes. Selecciona un objeto de la escena y añade uno.</span>';
+$s('timeline').querySelectorAll('[data-kdel]').forEach(b=>b.onclick=()=>{
+state.keys.splice(+b.dataset.kdel,1);
+animRender()});
+$s('animDuration').textContent=(state.keys.length?Math.max(...state.keys.map(k=>k.time)):2).toFixed(1)+'s'}
+ $s('keyAdd').onclick=()=>{
+const o=state.objects.find(o=>o.id===state.selected);
+if(!o){
+alert('Selecciona primero un objeto en Scene.');
+return}
+state.keys.push({
+time:state.keys.length?Math.max(...state.keys.map(k=>k.time))+.5:0,x:o.x,y:o.y,w:o.w,h:o.h,id:o.id});
+state.keys.sort((a,b)=>a.time-b.time);
+animRender();
+markProjectDirty('Animación modificada')}
+;
+$s('animClear').onclick=()=>{
+state.keys=[];
+animRender()}
+;
+$s('animPlay').onclick=()=>{
+if(animTimer)clearInterval(animTimer);
+const ks=state.keys.slice().sort((a,b)=>a.time-b.time);
+if(ks.length<2){
+alert('Añade al menos dos keyframes.');
+return}
+let t=0;
+animTimer=setInterval(()=>{
+t+=.05;
+const a=ks[0],b=ks[ks.length-1],o=state.objects.find(o=>o.id===a.id);
+if(!o){
+clearInterval(animTimer);
+return}
+const p=Math.min(1,t/Math.max(.05,b.time-a.time));
+o.x=a.x+(b.x-a.x)*p;
+o.y=a.y+(b.y-a.y)*p;
+o.w=a.w+(b.w-a.w)*p;
+o.h=a.h+(b.h-a.h)*p;
+sceneDraw();
+if(p>=1)clearInterval(animTimer)},50)}
+;
+ function physicsLoad(){
+const p=state.physics;
+$s('gravX').value=p.gx;
+$s('gravY').value=p.gy;
+$s('timeScale').value=p.time;
+$s('collisionMode').value=p.mode;
+$s('friction').value=p.friction;
+$s('bounce').value=p.bounce}
+['gravX','gravY','timeScale','collisionMode','friction','bounce'].forEach((id,i)=>$s(id).addEventListener('change',e=>{
+state.physics[['gx','gy','time','mode','friction','bounce'][i]]=e.target.type==='number'?+e.target.value:e.target.value;
+markProjectDirty('Física modificada')}));
+ function uiDraw(){
+ ux.clearRect(0,0,640,480);ux.fillStyle='#181326';ux.fillRect(0,0,640,480);ux.strokeStyle='rgba(255,255,255,.15)';
+ for(let x=0;x<640;x+=32){ux.beginPath();ux.moveTo(x,0);ux.lineTo(x,480);ux.stroke()}for(let y=0;y<480;y+=32){ux.beginPath();ux.moveTo(0,y);ux.lineTo(640,y);ux.stroke()}
+ state.ui.forEach(o=>{if(o.visible===false)return;const x=(o.x-o.w/2)*2,y=(o.y-o.h/2)*2,w=o.w*2,h=o.h*2;ux.save();ux.globalAlpha=o.opacity??1;
+ if(o.type==='button'||o.type==='panel'){ux.fillStyle=o.color||'#7c3aed';ux.beginPath();ux.roundRect(x,y,w,h,o.radius??8);ux.fill();if(o.type==='panel')ux.fillStyle=o.textColor||'#fff'}
+ else if(o.type==='image'){const a=state.assets.find(a=>a.name===o.asset&&a.kind==='image');if(a?.dataURL){let im=sceneImageCache.get(a.name);if(!im){im=new Image();im.src=a.dataURL;sceneImageCache.set(a.name,im)}if(im.complete&&im.naturalWidth)ux.drawImage(im,x,y,w,h);else{ux.fillStyle='#34234f';ux.fillRect(x,y,w,h)}}else{ux.fillStyle='#34234f';ux.fillRect(x,y,w,h)}}
+ ux.strokeStyle=state.uiSel===o.id?'#facc15':'#a78bfa';ux.lineWidth=state.uiSel===o.id?3:1;ux.strokeRect(x,y,w,h);ux.fillStyle=o.textColor||'#fff';ux.font=`bold ${o.fontSize||20}px system-ui`;ux.textAlign='center';ux.textBaseline='middle';if(o.type!=='panel'&&o.type!=='image')ux.fillText(o.text||o.name,o.x*2,o.y*2);ux.restore()});
+ }
+
+ function uiRender(){
+ $s('uiHierarchy').innerHTML=state.ui.map(o=>`<div class="studio-item ${o.id===state.uiSel?'selected':''}" data-ui="${o.id}">${o.type==='text'?'T':o.type==='image'?'▧':o.type==='panel'?'▤':'▣'} ${esc(o.name)}</div>`).join('');
+$s('uiHierarchy').querySelectorAll('[data-ui]').forEach(el=>el.onclick=()=>uiSelect(+el.dataset.ui));
+uiDraw()}
+ function uiSelect(id){
+ state.uiSel=id;const o=state.ui.find(o=>o.id===id);uiRender();if(!o){$s('uiInspector').innerHTML='Selecciona un elemento';return}
+ const imgs=state.assets.filter(a=>a.kind==='image').map(a=>`<option value="${esc(a.name)}" ${o.asset===a.name?'selected':''}>${esc(a.name)}</option>`).join('');
+ $s('uiInspector').innerHTML=`<label>Nombre<input class="in" id="uName" value="${esc(o.name)}"></label><label>Tipo<select class="in" id="uType"><option value="button">Botón</option><option value="text">Texto</option><option value="panel">Panel</option><option value="image">Imagen</option></select></label><label>Texto<input class="in" id="uText" value="${esc(o.text||'')}"></label><label>Color / Fondo<input class="in" type="color" id="uColor" value="${o.color||'#7c3aed'}"></label><label>Color de texto<input class="in" type="color" id="uTextColor" value="${o.textColor||'#ffffff'}"></label><label>X<input class="in" type="number" id="uX" value="${o.x}"></label><label>Y<input class="in" type="number" id="uY" value="${o.y}"></label><label>Ancho<input class="in" type="number" id="uW" value="${o.w}"></label><label>Alto<input class="in" type="number" id="uH" value="${o.h}"></label><label>Tamaño de fuente<input class="in" type="number" id="uFont" value="${o.fontSize||20}"></label><label>Imagen<select class="in" id="uAsset"><option value="">Sin imagen</option>${imgs}</select></label><label>Acción del botón<select class="in" id="uAction"><option value="log">Mostrar mensaje</option><option value="hide">Ocultar elemento</option><option value="show">Mostrar elemento</option><option value="toggle">Mostrar / ocultar otro elemento</option></select></label><label>Mensaje<input class="in" id="uActionValue" value="${esc(o.actionValue||'¡Hola!')}"></label><label>ID elemento objetivo<input class="in" type="number" id="uTarget" value="${o.targetId||''}" placeholder="ID de UI"></label><label><input type="checkbox" id="uVisible" ${o.visible!==false?'checked':''}> Visible</label><label><input type="checkbox" id="uEnabled" ${o.enabled!==false?'checked':''}> Interactivo</label>`;
+ $s('uType').value=o.type;$s('uAction').value=o.action||'log';
+ const ids=['uName','uType','uText','uColor','uTextColor','uX','uY','uW','uH','uFont','uAsset','uAction','uActionValue','uTarget','uVisible','uEnabled'];const ks=['name','type','text','color','textColor','x','y','w','h','fontSize','asset','action','actionValue','targetId','visible','enabled'];
+ ids.forEach((id,i)=>$s(id).addEventListener('input',e=>{const k=ks[i];o[k]=e.target.type==='checkbox'?e.target.checked:['x','y','w','h','fontSize'].includes(k)?Number(e.target.value):e.target.value;uiDraw();uiRender();markProjectDirty('UI modificada')}));
+ }
+
+ function uiAdd(type='button'){
+const id=state.uiNext++;
+state.ui.push({
+id,name:(type==='text'?'Texto ':type==='panel'?'Panel ':type==='image'?'Imagen ':'Botón ')+id,type,x:160,y:120,w:type==='panel'?180:100,h:type==='panel'?100:34,text:type==='text'?'Texto':type==='image'?'':'BOTÓN',color:type==='panel'?'#251b38':'#7c3aed',visible:true,enabled:true,action:'log',actionValue:'¡Botón pulsado!'});
+uiSelect(id);
+markProjectDirty('Interfaz modificada')}
+$s('uiAdd').onclick=()=>uiAdd();
+$s('uiText').onclick=()=>uiAdd('text');
+$s('uiPanelAdd').onclick=()=>uiAdd('panel');
+$s('uiImageAdd').onclick=()=>uiAdd('image');
+$s('uiDuplicate').onclick=duplicateUIElement;
+$s('uiExport').onclick=exportUI;
+$s('uiRemove').onclick=()=>{
+state.ui=state.ui.filter(o=>o.id!==state.uiSel);
+state.uiSel=state.ui[0]?.id||null;
+uiSelect(state.uiSel);markProjectDirty('Elemento UI eliminado')}
+;
+ function duplicateUIElement(){
+const o=state.ui.find(x=>x.id===state.uiSel);
+if(!o)return;
+const id=state.uiNext++;
+state.ui.push({
+...safeClone(o),id,name:o.name+' copia',x:Math.min(304,o.x+12),y:Math.min(224,o.y+12)});
+uiSelect(id);
+markProjectDirty('Elemento UI duplicado')}
+ function exportUI(){
+const data={
+format:'NotaFlowUI',version:1,width:320,height:240,elements:state.ui}
+;
+downloadBlob(new Blob([JSON.stringify(data,null,2)],{
+type:'application/json'}),cleanFilename($s('buildName').value)+'_ui.json')}
+uc.addEventListener('pointerdown',e=>{
+const r=uc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,y=(e.clientY-r.top)/r.height*240;
+const o=[...state.ui].reverse().find(o=>Math.abs(o.x-x)<=o.w/2&&Math.abs(o.y-y)<=o.h/2);
+if(o){
+uiSelect(o.id);
+uiDrag={
+id:o.id,dx:o.x-x,dy:o.y-y}
+;
+uc.setPointerCapture(e.pointerId)}
+});
+uc.addEventListener('pointermove',e=>{
+if(!uiDrag)return;
+const r=uc.getBoundingClientRect(),o=state.ui.find(o=>o.id===uiDrag.id);
+o.x=Math.max(o.w/2,Math.min(320-o.w/2,Math.round((e.clientX-r.left)/r.width*320+uiDrag.dx)));
+o.y=Math.max(o.h/2,Math.min(240-o.h/2,Math.round((e.clientY-r.top)/r.height*240+uiDrag.dy)));
+uiDraw();const ix=$s('uiInspector');if($s('uX'))$s('uX').value=o.x;if($s('uY'))$s('uY').value=o.y;markProjectDirty('Interfaz movida')});
+uc.addEventListener('pointerup',()=>uiDrag=null);
+ // ---------------------------------------------------------------
+ // Scene runtime: renders the actual scene + UI and applies lightweight
+ // 2D physics. NFC execution remains available as a separate mode.
+ // ---------------------------------------------------------------
+ function sceneHit(a,b){return Math.abs(a.x-b.x)<(a.w+b.w)/2&&Math.abs(a.y-b.y)<(a.h+b.h)/2}
+ function sceneRenderGame(){
+   const g=cv.getContext('2d');g.clearRect(0,0,320,240);g.fillStyle=state.background||'#100b1b';g.fillRect(0,0,320,240);
+   for(const o of state.objects){if(o.visible===false||o.type==='camera')continue;g.save();g.globalAlpha=o.opacity??1;g.fillStyle=o.color||'#a78bfa';
+     const x=o.x-o.w/2,y=o.y-o.h/2;
+     if(o.type==='circle'){g.beginPath();g.ellipse(o.x,o.y,Math.max(2,o.w/2),Math.max(2,o.h/2),0,0,Math.PI*2);g.fill()}
+     else if(o.type==='text'){g.font=`${o.fontSize||16}px system-ui`;g.textAlign='center';g.fillText(o.text||o.name,o.x,o.y)}
+     else if(o.type==='sprite'){const a=state.assets.find(a=>a.name===o.asset&&a.kind==='image');if(a?.dataURL){let im=sceneImageCache.get(a.name);if(!im){im=new Image();im.src=a.dataURL;sceneImageCache.set(a.name,im)}if(im.complete&&im.naturalWidth)g.drawImage(im,x,y,o.w,o.h);else g.fillRect(x,y,o.w,o.h)}else g.fillRect(x,y,o.w,o.h)}
+     else g.fillRect(x,y,o.w,o.h);g.restore();
+   }
+   for(const u of state.ui){if(u.visible===false)continue;g.save();g.globalAlpha=u.opacity??1;const x=u.x-u.w/2,y=u.y-u.h/2;
+     if(u.type==='button'||u.type==='panel'){g.fillStyle=u.color||'#7c3aed';g.beginPath();g.roundRect(x,y,u.w,u.h,u.radius??7);g.fill()}
+     else if(u.type==='image'){const a=state.assets.find(a=>a.name===u.asset&&a.kind==='image');if(a?.dataURL){let im=sceneImageCache.get(a.name);if(!im){im=new Image();im.src=a.dataURL;sceneImageCache.set(a.name,im)}if(im.complete&&im.naturalWidth)g.drawImage(im,x,y,u.w,u.h)}}
+     if(u.type==='text'||u.type==='button'){g.fillStyle=u.textColor||'#fff';g.font=`bold ${u.fontSize||16}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(u.text||'',u.x,u.y)}g.restore();
+   }
+   if(sceneMessage&&performance.now()<sceneMessageUntil){g.fillStyle='rgba(0,0,0,.72)';g.fillRect(8,210,304,24);g.fillStyle='#fff';g.font='12px system-ui';g.fillText(sceneMessage,14,226)}
+ }
+ function sceneStep(dt){
+   const scale=Math.max(0,Math.min(5,Number(state.physics.time)||1))*dt;const gx=Number(state.physics.gx)||0,gy=Number(state.physics.gy)||0;const controlled=state.objects.find(o=>o.id===state.selected&&o.body);
+   for(const o of state.objects){if(!o.body)continue;const oldX=o.x,oldY=o.y;if(o.gravity){o.velocityX=(o.velocityX||0)+gx*scale*24;o.velocityY=(o.velocityY||0)+gy*scale*24}if(o===controlled){if(sceneKeys.has('left'))o.velocityX=(o.velocityX||0)-120*scale;if(sceneKeys.has('right'))o.velocityX=(o.velocityX||0)+120*scale;if(sceneKeys.has('up'))o.velocityY=(o.velocityY||0)-120*scale;if(sceneKeys.has('down'))o.velocityY=(o.velocityY||0)+120*scale;}
+     o.x+=(o.velocityX||0)*scale;o.y+=(o.velocityY||0)*scale;
+     const friction=Math.max(0,Math.min(1,Number(state.physics.friction)||0));o.velocityX*=Math.pow(1-friction,dt*4);o.velocityY*=Math.pow(1-friction,dt*4);
+     for(const other of state.objects){if(other===o||!other.solid||other.visible===false)continue;if(sceneHit(o,other)){o.x=oldX;o.y=oldY;const bounce=Math.max(0,Math.min(1,Number(state.physics.bounce)||0));o.velocityX=-o.velocityX*bounce;o.velocityY=-o.velocityY*bounce;if(bounce===0)o.velocityY=0;break}}
+     if(o.x-o.w/2<0){o.x=o.w/2;o.velocityX=Math.abs(o.velocityX)*(Number(state.physics.bounce)||0)}if(o.x+o.w/2>320){o.x=320-o.w/2;o.velocityX=-Math.abs(o.velocityX)*(Number(state.physics.bounce)||0)}if(o.y-o.h/2<0){o.y=o.h/2;o.velocityY=Math.abs(o.velocityY)*(Number(state.physics.bounce)||0)}if(o.y+o.h/2>240){o.y=240-o.h/2;o.velocityY=-Math.abs(o.velocityY)*(Number(state.physics.bounce)||0)}
+   }
+ }
+ function sceneLoop(now){if(!sceneRunning)return;const dt=Math.min(.05,Math.max(0,(now-sceneLast)/1000||.016));sceneLast=now;sceneStep(dt);sceneRenderGame();sceneFrame=requestAnimationFrame(sceneLoop)}
+ function stopScene(){sceneRunning=false;cancelAnimationFrame(sceneFrame);sceneKeys.clear();$s('scenePlay').textContent='▶ Probar escena';}
+ function playScene(){stop();sceneRunning=true;sceneLast=performance.now();$s('scenePlay').textContent='■ Detener escena';$s('buildStatus').textContent='Escena en ejecución. WASD/flechas para mover objetos con Rigidbody.';sceneRenderGame();sceneFrame=requestAnimationFrame(sceneLoop)}
+ $s('scenePlay').onclick=()=>sceneRunning?stopScene():playScene();
+ document.addEventListener('keydown',e=>{if(sceneRunning&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D'].includes(e.key)){sceneKeys.add(({ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'})[e.key]);e.preventDefault()}});
+ document.addEventListener('keyup',e=>{if(sceneRunning){const k=({ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'})[e.key];if(k)sceneKeys.delete(k)}});
+ cv.addEventListener('pointerdown',e=>{if(!sceneRunning)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,y=(e.clientY-r.top)/r.height*240;const u=[...state.ui].reverse().find(u=>u.visible!==false&&u.enabled!==false&&x>=u.x-u.w/2&&x<=u.x+u.w/2&&y>=u.y-u.h/2&&y<=u.y+u.h/2);if(!u)return;if(u.action==='hide')u.visible=false;else if(u.action==='show')u.visible=true;else if(u.action==='toggle'){const target=state.ui.find(x=>x.id===Number(u.targetId));if(target)target.visible=target.visible===false;else{sceneMessage='Configura un ID de elemento objetivo en el Inspector.';sceneMessageUntil=performance.now()+2400}}else if(u.action==='log'){sceneMessage=u.actionValue||'¡Botón pulsado!';sceneMessageUntil=performance.now()+2400;}sceneRenderGame()});
+ document.querySelectorAll('.pad [data-k]').forEach(b=>{b.addEventListener('pointerdown',e=>{if(sceneRunning){sceneKeys.add(b.dataset.k);e.preventDefault()}});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>sceneKeys.delete(b.dataset.k)))});
+ function projectStats(){
+$s('projectFiles').textContent=files.length;
+$s('projectAssets').textContent=state.assets.length;
+$s('projectObjects').textContent=state.objects.length}
+ function pack(){
+files[cur].code=ta.value;
+return {
+format:'NotaFlowProject',version:3,name:$s('buildName').value||'Mi proyecto',created:new Date().toISOString(),files:files.map(f=>({
+name:f.name,code:f.code})),scene:state.objects,assets:state.assets,animation:{
+name:$s('animName').value,keyframes:state.keys},physics:state.physics,ui:state.ui,sceneSettings:{background:state.background||'#100b1b'},settings:{
+sceneGrid:$s('sceneGrid').checked,sceneSnap:$s('sceneSnap').checked,sceneSnapSize:+$s('sceneSnapSize').value}
+}
+}
+ $s('buildExport').onclick=()=>{
+try{
+const data=JSON.stringify(pack(),null,2),blob=new Blob([data],{
+type:'application/json'});
+downloadBlob(blob,cleanFilename($s('buildName').value)+'.nfpkg');
+saveStudioSnapshot();
+$s('buildStatus').textContent='Paquete exportado con código, escena, ajustes, animaciones, interfaz y recursos incrustados. Es un proyecto editable, no un juego HTML compilado.'}
+catch(e){
+$s('buildStatus').textContent='Error al exportar: '+e.message}
+}
+;
+ $s('projectImport').onclick=()=>$s('packageFile').click();
+$s('packageFile').onchange=e=>{
+const f=e.target.files[0];
+if(!f)return;
+const rd=new FileReader();
+rd.onload=()=>{
+try{
+const d=JSON.parse(rd.result);
+if(d.format!=='NotaFlowProject'||![1,2,3].includes(d.version))throw Error('Formato o versión de proyecto no reconocidos');
+if(!Array.isArray(d.files)||!d.files.length)throw Error('El proyecto no contiene archivos NFC');
+files=d.files.filter(x=>x&&typeof x.name==='string'&&typeof x.code==='string');
+if(!files.length)throw Error('No hay archivos NFC válidos');
+cur=0;
+setCode(files[0].code,true);
+renderTabs();
+state.objects=Array.isArray(d.scene)?d.scene:state.objects;
+state.background=d.sceneSettings?.background||'#100b1b';
+if($s('sceneBackground'))$s('sceneBackground').value=state.background;
+state.assets=Array.isArray(d.assets)?d.assets:[];
+state.keys=d.animation?.keyframes||[];
+state.physics=d.physics||state.physics;
+state.ui=Array.isArray(d.ui)?d.ui:state.ui;
+state.next=Math.max(0,...state.objects.map(o=>+o.id||0))+1;
+state.selected=state.objects[0]?.id??null;
+state.uiNext=Math.max(0,...state.ui.map(o=>+o.id||0))+1;
+if(d.settings){
+$s('sceneGrid').checked=d.settings.sceneGrid!==false;
+$s('sceneSnap').checked=d.settings.sceneSnap!==false;
+$s('sceneSnapSize').value=String(d.settings.sceneSnapSize||16);
+}
+$s('buildName').value=d.name||'Mi proyecto';
+renderHierarchy();
+selectObj(state.selected=state.objects[0]?.id);
+assetsRender();
+animRender();
+physicsLoad();
+uiRender();
+projectStats();
+$s('buildStatus').textContent='Proyecto importado correctamente.';
+markProjectDirty('Proyecto importado')}
+catch(err){
+$s('buildStatus').textContent='No se pudo importar: '+err.message}
+}
+;
+rd.readAsText(f);
+e.target.value=''}
+;
+
+ // Global Studio shortcuts. Inputs and the code editor keep their native keys.
+ document.addEventListener('keydown',event=>{
+   const tag=event.target?.tagName;
+   const editing=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||event.target?.isContentEditable;
+   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){
+     event.preventDefault();
+saveStudioSnapshot();
+$s('buildStatus').textContent='Proyecto guardado en este navegador.';
+return;
+   }
+   if(editing)return;
+   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='d'){
+     event.preventDefault();
+duplicateSceneObject();
+return;
+   }
+   if(event.key==='Delete'||event.key==='Backspace'){
+     const active=document.querySelector('.studio-nav button.on')?.dataset.panel;
+     if(active==='scenePanel'&&state.selected!==null){
+state.objects=state.objects.filter(o=>o.id!==state.selected);
+state.selected=state.objects[0]?.id??null;
+selectObj(state.selected);
+sceneDraw();
+projectStats();
+markProjectDirty('Objeto eliminado')}
+     if(active==='uiPanel'&&state.uiSel!==null){
+state.ui=state.ui.filter(o=>o.id!==state.uiSel);
+state.uiSel=state.ui[0]?.id??null;
+uiSelect(state.uiSel);
+markProjectDirty('Elemento eliminado')}
+   }
+ });
+ $s('code').addEventListener('input',()=>markProjectDirty('Código NFC modificado'));
+ $s('buildName').addEventListener('input',()=>markProjectDirty('Nombre del proyecto modificado'));
+ $s('animName').addEventListener('input',()=>markProjectDirty('Animación renombrada'));
+ window.addEventListener('beforeunload',()=>{
+if(projectDirty)saveStudioSnapshot()});
+ document.querySelectorAll('.studio-nav [data-panel]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('.studio-nav button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('.studio-panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.panel));
+if(b.dataset.panel==='scenePanel')sceneDraw();
+if(b.dataset.panel==='uiPanel')uiDraw();
+projectStats()});
+ // Restore last visual project snapshot, then synchronize the original NFC editor.
+ const restored=restoreStudioSnapshot();
+ if(restored){
+setCode(files[cur].code,true);
+renderTabs();
+render();
+}
+ renderHierarchy();
+selectObj(state.selected);
+assetsRender();
+animRender();
+physicsLoad();
+uiRender();
+projectStats();
+ if(!restored)saveStudioSnapshot();
+ $s('projectModified').textContent=restored?'Último proyecto recuperado':'Proyecto inicial';
+})();
+</script>
+
+</body>
+</html>
